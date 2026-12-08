@@ -80,7 +80,7 @@ main>.vsw{margin:18px 0 0}
 .oc.wide{grid-column:1/-1;background:var(--paper2);border-bottom:2px solid var(--line)}
 .oc.wide~.oc+.oc,.oc:not(.wide)+.oc{border-left:2px solid var(--line)}
 @media(max-width:640px){.opts2{grid-template-columns:1fr}.oc:not(.wide)+.oc{border-left:0;border-top:2px solid var(--line)}}
-.spine.img{color:#fff}.spine .stt{display:inline-block;max-height:100%;overflow:hidden;white-space:normal;word-break:break-all;line-height:1.18;letter-spacing:.5px}.spine.img .stt{background:#2a1d14b3;padding:6px 0;border-radius:2px;text-shadow:0 1px 1px #000}
+.spine.img{color:#fff}.spine.img .stt,.spine.img .vol{display:none}.spine .stt{display:inline-block;max-height:100%;overflow:hidden;white-space:normal;word-break:break-all;line-height:1.18;letter-spacing:.5px}.spine.img .stt{background:#2a1d14b3;padding:6px 0;border-radius:2px;text-shadow:0 1px 1px #000}
 .shelf.guest{background-color:#4a4a3a;border-color:#8f9a78}
 .zone b.gz{background:#F2E2BC;color:#6b4a2d;border-color:#a8864f;box-shadow:0 3px 0 #a8864f}.zone b.gz small{color:#a8864f}
 .chip.rec{text-decoration:none;color:var(--ink);background:light-dark(#FFF6DA,#3a3020);border-color:#E3C77A}.chip.rec img{width:26px;height:26px;border-radius:8px;mix-blend-mode:multiply}
@@ -501,7 +501,8 @@ const GH=new Proxy({},{get:(_,g)=>GH0[ZONE(g)]||200});
 const isGuest=b=>b.status==='빌려온 책';
 const normT=t=>String(t||'').replace(/[\s·:,.!?'"()\[\]-]/g,'').toLowerCase();
 const dupOf=it=>(typeof S!=='undefined'?S.books:[]).find(b=>(it.isbn&&b.isbn&&String(b.isbn)===String(it.isbn))||(normT(b.title)&&normT(b.title)===normT(it.title)));
-const serOf=t=>{const m=String(t||'').trim().match(/^(.+?)\s+(\d{1,3})(?:권)?$/);return m?{series:m[1].trim(),vol:String(+m[2])}:{series:'',vol:''}};
+const serOf=t=>{let x=String(t||'').trim().replace(/\s*\[[^\]]*\]\s*$/,'').replace(/\s*\((?!\d{1,3}\))[^)]*\)\s*$/,'').trim();const m=x.match(/^(.+?)(?:[\s.,:]+|\()(?:제\s*)?(\d{1,3})\s*(?:권|\))?(?:\s*[:\-–].*)?$/);return m&&m[1].trim().length>0?{series:m[1].trim().replace(/[\s.,:]+$/,''),vol:String(+m[2])}:{series:'',vol:''}};
+const serKey=v=>String(v||'').replace(/[\s.,:·\-–_]/g,'').toLowerCase();
 const PAL=['#B8432F','#2F6B4F','#1F5E46','#3B2E2A','#6E2E2A','#5A86B8','#2F7D4F','#E7B7B0','#F1C34B','#E9E1D3','#3F6E8C','#8A5A9E','#C77B30','#4F6D3A'];
 const KEY='daechul-v1';
 
@@ -569,9 +570,9 @@ const shelfCmp=k=>({
  new:(a,c)=>String(c.added||'').localeCompare(String(a.added||''))||keyT(a).localeCompare(keyT(c),'ko'),
  no:(a,c)=>callno(a).localeCompare(callno(c),'ko',{numeric:true})
 })[k]||((a,c)=>0);
-function arrange(gs){const cmp=shelfCmp(F.sort);const groups={};const units=[];gs.forEach(b=>{if(b.series){if(!groups[b.series]){groups[b.series]=[];units.push({s:b.series,bs:groups[b.series]})}groups[b.series].push(b)}else units.push({b})});
- units.forEach(u=>{if(u.bs){u.bs.sort((a,c)=>(+a.vol||0)-(+c.vol||0));u.rep=F.sort==='new'?[...u.bs].sort(cmp)[0]:u.bs[0]}else u.rep=u.b});units.sort((x,y)=>cmp(x.rep,y.rep));
- return units.map(u=>{if(!u.bs)return spineHTML(u.b);const tot=u.bs[0].seriesTotal;return `<div class="series" style="--h:${GH[u.bs[0].genre]||200}px" data-s="${u.bs.length}${tot?'/'+esc(tot):'권'}${tot&&+tot===u.bs.length?' 완질':''}">${u.bs.map(spineHTML).join('')}</div>`}).join('')}
+function arrange(gs){const cmp=shelfCmp(F.sort);const groups={};const units=[];gs.forEach(b=>{const sv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const k=serKey(sv.series);if(k){if(!groups[k]){groups[k]=[];units.push({s:sv.series,bs:groups[k]})}groups[k].push(b)}else units.push({b})});
+ units.forEach(u=>{if(u.bs){u.bs.sort((a,c)=>(+(a.vol||serOf(a.title).vol)||0)-(+(c.vol||serOf(c.title).vol)||0));u.rep=F.sort==='new'?[...u.bs].sort(cmp)[0]:u.bs[0]}else u.rep=u.b});units.sort((x,y)=>cmp(x.rep,y.rep));
+ return units.map(u=>{if(!u.bs||u.bs.length<2)return u.bs?spineHTML(u.bs[0]):spineHTML(u.b);const tot=u.bs[0].seriesTotal;return `<div class="series" style="--h:${GH[u.bs[0].genre]||200}px" data-s="${u.bs.length}${tot?'/'+esc(tot):'권'}${tot&&+tot===u.bs.length?' 완질':''}">${u.bs.map(spineHTML).join('')}</div>`}).join('')}
 function fixNos(){let ch=false;[...S.books].sort((a,c)=>(a.added||'').localeCompare(c.added||'')||a.title.localeCompare(c.title,'ko')).forEach(b=>{const pre=GP[b.genre]||'기';if(!b.no||!b.no.startsWith(pre+'-')){b.no='';b.no=nextNo(b.genre);ch=true;if(api())remote({action:'put',kind:'books',item:b})}});if(ch)save()}
 const perPerson=id=>{const m={};readsOf(id).forEach(r=>m[r.person]=(m[r.person]||0)+1);return m};
 const rereadTotal=id=>Object.values(perPerson(id)).reduce((a,n)=>a+Math.max(0,n-1),0);
@@ -593,9 +594,9 @@ const sampleNote=()=>'';
 function spineHTML(b){
  const c=colorOf(b);let w=Math.max(b.genre==='그림책'?26:22,Math.min(64,Math.round((+b.pages||150)/(b.genre==='그림책'?2.2:6.5)))),h=GH[b.genre]||200;
  const rn=rereadTotal(b.id);const rr=rn>0?`<span class="rr" title="다시 읽은 횟수 ${rn}번">${rn>99?'99+':rn}</span>`:'';const rrH=rn>0?18:0;
- const vol=b.vol?`<span class="vol">${esc(b.vol)}</span>`:'';const volH=b.vol?20:0;
+ const dsv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const vol=dsv.vol?`<span class="vol">${esc(dsv.vol)}</span>`:'';const volH=dsv.vol&&!b.cover?20:0;
  const gl=ZONE(b.genre)==='일반 책'?String(b.genre||''):'';const gcode=gl?(GC[b.genre]||''):'';
- const t=String(b.series&&b.vol?b.series:b.title||'');const len=[...t].reduce((n,ch)=>n+(ch===' '?.45:1),0)||1;
+ const t=String(dsv.series&&dsv.vol?dsv.series:b.title||'');const len=[...t].reduce((n,ch)=>n+(ch===' '?.45:1),0)||1;
  const lab=lw=>{if(!gl)return 0;const per=Math.max(1,Math.floor((lw-6)/10.5));return (gl.split(/[·\/,]/).reduce((n,x)=>n+Math.ceil(x.trim().length/per),0)+(gcode?Math.ceil(3/Math.max(1,Math.floor((lw-6)/7))):0))*12+6};
  const fsMax=Math.min(17,Math.max(13,Math.floor(w*.55)));let fs=fsMax,cols=1,labH=lab(w);
  for(cols=1;cols<=3;cols++){const avail=h-12-rrH-18-volH-labH-6;fs=Math.min(fsMax,Math.floor(avail/(Math.ceil(len/cols)*1.08+.2)));if(fs>=12||cols===3)break}
