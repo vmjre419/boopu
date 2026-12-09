@@ -480,6 +480,7 @@ details.sc[open] summary{margin-bottom:10px}details.sc textarea{margin-top:8px}
 .rpick b{font:700 19px/1.35 'Gowun Batang',serif}
 .rpick .rau{font:400 17px 'Gowun Batang',serif;color:#4a3a2a}
 .rcard[hidden]{display:none}
+.gpred{display:inline-block;margin-top:4px;font:700 14px 'Gowun Batang',serif;font-style:normal;color:#6b5640;background:#fffdf8;border:1.5px solid #e6d8bf;border-radius:999px;padding:1px 10px;box-shadow:0 0 8px #fff8}.gpred::before{content:'→ ';color:#b59a74}
 .rfilt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:light-dark(#F3EAD6,#2e261d);border-radius:14px}.rfilt span{font:700 16px 'Gowun Batang',serif}.rfilt input{flex:1;min-width:200px;min-height:46px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;font:17px 'Gowun Batang',serif;background:var(--paper);color:var(--ink)}.rfilt em{font:700 16px 'Gowun Batang',serif;font-style:normal;color:var(--moss)}
 .rpick small{font-size:15px;color:var(--soft)}
 .rpick em{margin-top:auto;padding-top:8px;font:700 15px 'Gowun Batang',serif;font-style:normal;color:var(--moss)}
@@ -566,6 +567,16 @@ const isGuest=b=>b.status==='빌려온 책';
 const normT=t=>String(t||'').replace(/[\s·:,.!?'"()\[\]-]/g,'').toLowerCase();
 const dupOf=it=>(typeof S!=='undefined'?S.books:[]).find(b=>(it.isbn&&b.isbn&&String(b.isbn)===String(it.isbn))||(normT(b.title)&&normT(b.title)===normT(it.title)));
 const serOf=t=>{let x=String(t||'').trim().replace(/\s*\[[^\]]*\]\s*$/,'').replace(/\s*\((?!\d{1,3}\))[^)]*\)\s*$/,'').trim();const m=x.match(/^(.+?)(?:[\s.,:]+|\()(?:제\s*)?(\d{1,3})\s*(?:권|\))?(?:\s*[:\-–].*)?$/);return m&&m[1].trim().length>0?{series:m[1].trim().replace(/[\s.,:]+$/,''),vol:String(+m[2])}:{series:'',vol:''}};
+const MANGA_PUB=/대원씨아이|학산문화사|서울미디어코믹스|서울문화사|재담|영상출판미디어|디앤씨|D&C|캐롯툰|삼양|AK커뮤니케이션즈|소미미디어|길찾기|미우|애니북스|시프트코믹스|문학동네\s*코믹|북박스|조은세상|노블엔진|teens|코믹스|comics/i;
+const PIC_PUB=/비룡소|시공주니어|보림|길벗어린이|책읽는곰|웅진주니어|사계절\s*어린이|창비\s*어린이|한솔수북|북극곰|국민서관|키다리|그림책공작소|노란상상|모래알|위즈덤하우스\s*어린이|봄볕|주니어RHK|천개의바람|단비|이야기꽃|고래뱃속|웅진다책|보물창고|현북스/i;
+const KDC_RULES=[['총류',/잡지|백과|도서관|저널리즘|컴퓨터\s*일반/],['철학',/철학|심리|윤리|명상/],['종교',/종교|기독교|불교|천주교|성경|신앙/],['역사',/역사|여행|지리|전기|인물|평전|한국사|세계사/],['언어',/외국어|국어|언어|영어|일본어|중국어|어학|토익|사전/],['예술',/예술|대중문화|음악|미술|사진|디자인|영화|건축|공연|스포츠/],['기술과학',/건강|의학|요리|IT|컴퓨터|프로그래밍|공학|기술|살림|육아|취미|원예|농업|반려/],['자연과학',/과학|수학|물리|화학|생물|천문|지구|생명/],['사회과학',/사회|정치|경제|경영|자기계발|교육|법|행정|투자|재테크|마케팅|인문/],['문학',/소설|에세이|시\/|시집|문학|희곡|장르소설|판타지|추리/]];
+function autoGenre(it){const cat=String(it.cat||''),pub=String(it.publisher||''),t=String(it.title||''),pg=+it.pages||0;
+ const has=n=>GENRES.includes(n);const inZone=z=>GENRES.find(g=>ZONE(g)===z);
+ const pick=(n,z)=>has(n)?n:(inZone(z)||GENRES[0]);
+ if(/만화|코믹|웹툰|그래픽노블/.test(cat)||MANGA_PUB.test(pub)||/코믹스|만화/.test(t))return pick('만화','만화');
+ if(/그림책|유아|영유아|0~3세|4~7세/.test(cat)||(PIC_PUB.test(pub)&&(!pg||pg<=72))||(/어린이|아동/.test(cat)&&pg&&pg<=60))return pick('그림책','그림책');
+ const src=cat||t;for(const [n,re] of KDC_RULES){if(re.test(src)&&has(n))return n}
+ return pick('문학','일반 책')}
 const serKey=v=>String(v||'').replace(/[\s.,:·\-–_]/g,'').toLowerCase();
 const PAL=['#B8432F','#2F6B4F','#1F5E46','#3B2E2A','#6E2E2A','#5A86B8','#2F7D4F','#E7B7B0','#F1C34B','#E9E1D3','#3F6E8C','#8A5A9E','#C77B30','#4F6D3A'];
 const KEY='daechul-v1';
@@ -914,27 +925,27 @@ function loanCard(id,play=true,fresh=''){
 
 // ---------- 책 등록 (교보 검색) ----------
 const DEMO=[['찌니주의보','정지아','창비',312,'9788936439743'],['아버지의 해방일지','정지아','창비',268,''],['긴긴밤','루리','문학동네',144,''],['채식주의자','한강','창비',248,''],['소년이 온다','한강','창비',216,''],['사피엔스','유발 하라리','김영사',636,''],['모순','양귀자','쓰다',304,''],['이상한 과자 가게 전천당 2','히로시마 레이코','길벗스쿨',180,'']];
-let R={done:new Set(),sel:new Set(),tab:'search',type:'일반 책',sub:'문학',owner:'',to:'shelf',res:[],busy:false};
+let R={done:new Set(),sel:new Set(),tab:'search',type:'일반 책',sub:'__auto',owner:'',to:'shelf',res:[],busy:false};
 function openReg(o={}){R.sel=new Set();
  R.owner=R.owner||S.people[0]?.id;if(o.to)R.to=o.to;
- if(o.edit){R.tab='direct';R.editing=o.edit;R.owner=o.edit.owner;R.type=ZONE(o.edit.genre);R.sub=o.edit.genre}else R.editing=null;
+ if(o.edit){R.tab='direct';R.editing=o.edit;R.owner=o.edit.owner;R.type=ZONE(o.edit.genre);R.sub=o.edit.genre}else{R.editing=null;R.sub='__auto'}
  if(o.prefill){R.tab='direct';R.pre=o.prefill}else R.pre=null;
  drawReg();ov.classList.add('on');
 }
 function drawRegKeep(){const r=document.querySelector('#dlg .res')||document.querySelector('.res');const y=r?r.scrollTop:0;drawReg();const r2=document.querySelector('#dlg .res')||document.querySelector('.res');if(r2)r2.scrollTop=y}
 function drawReg(){
  const e=R.editing||R.pre||{};
- syncG();if(!ZONES.includes(R.type))R.type='일반 책';const gz=GENRES.filter(g=>ZONE(g)===R.type);const genre=gz.includes(R.sub)?R.sub:(gz[0]||R.type);
+ syncG();if(!ZONES.includes(R.type))R.type='일반 책';const gz=GENRES.filter(g=>ZONE(g)===R.type);const AUTO=R.sub==='__auto'&&!R.editing;const genre=AUTO?'__auto':gz.includes(R.sub)?R.sub:(gz[0]||R.type);
  dlg.innerHTML=`<button class="x" id="xb" aria-label="닫기">×</button><div class="reg"><div class="reghead"><h2 style="font-size:24px;margin:0">${R.editing?'책 정보 고치기':'책 들여오기'}</h2>
  ${R.editing?'':`<div class="tabsb"><button class="chip" data-rt="search" aria-pressed="${R.tab==='search'}">교보문고 검색</button><button class="chip" data-rt="direct" aria-pressed="${R.tab==='direct'}">직접 등록</button></div>`}</div>
  <div class="opts3">
   ${R.editing?'':`<label class="osel"><span>어디에</span><select id="oTo">${[['shelf','우리 서가'],['guest',GUEST+' (빌린 책)'],['ex','교환독서'],['wish','희망도서 (살 책)']].map(([k,l])=>`<option value="${k}"${R.to===k?' selected':''}>${l}</option>`).join('')}</select></label>`}
   <label class="osel"><span>${R.to==='wish'&&!R.editing?'신청인':R.to==='guest'?'읽는 사람':'책방지기'}</span><select id="oOw">${S.people.map(p=>`<option value="${p.id}"${R.owner===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
-  ${R.to==='wish'&&!R.editing?'':`<label class="osel"><span>장르</span><select id="oG">${ZONES.map(z=>`<optgroup label="${z}">${GENRES.filter(g=>ZONE(g)===z).map(g=>`<option value="${esc(g)}"${g===genre?' selected':''}>${z==='일반 책'&&GC[g]?GC[g]+' '+esc(g):esc(g)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
+  ${!R.editing?'':`<label class="osel"><span>장르</span><select id="oG">${ZONES.map(z=>`<optgroup label="${z}">${GENRES.filter(g=>ZONE(g)===z).map(g=>`<option value="${esc(g)}"${g===genre?' selected':''}>${z==='일반 책'&&GC[g]?GC[g]+' '+esc(g):esc(g)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
  </div>
  ${R.tab==='search'&&!R.editing?`<form class="bar" id="ks" style="margin-top:14px"><input class="search" name="q" placeholder="제목, 저자, ISBN" aria-label="교보문고 검색" value="${esc(R.q||'')}" autofocus><button class="btn">${R.busy?'찾는 중…':'검색'}</button></form>
   ${api()?'':'<p class="sample" style="display:inline-block">미리보기에서는 예시 목록에서만 찾아요. 설정에 앱스 스크립트 주소를 넣으면 교보문고에서 검색합니다.</p>'}
-  <div class="res">${R.busy&&!R.res.length?`<div class="kload" role="status"><img src="${BOFU.magni}" alt=""><b>교보문고에서 책을 찾고 있어요</b><span>책이 많으면 10초쯤 걸려요. 조금만 기다려 주세요.</span><i class="spin" aria-hidden="true"></i></div>`:''}${R.res.length?`<p class="rcount">‘<b>${esc(R.q)}</b>’ 검색 결과 <b>${R.res.length}권</b>. ${R.to==='ex'?'교환할 책을 누르세요.':'담을 책을 <b>눌러서 여러 권</b> 고르세요. 표지를 누르면 크게 보여요.'}</p><label class="rfilt"><span>결과 안에서 다시 찾기</span><input id="rF" type="search" placeholder="제목이나 작가 이름 (예: 2권, 세르반테스)" value="${esc(R.f||'')}" autocomplete="off"><em id="rFn"></em></label>`:''}<div class="rgrid">${R.res.map((x,i)=>{const have=(R.to==='shelf'||R.to==='guest')&&(dupOf(x)||R.done.has(x.isbn||x.title));const sel=R.sel.has(i);return `<div class="rcard${have?' have':''}${sel?' on':''}" data-k="${esc((x.title+' '+(x.author||'')+' '+(x.publisher||'')).replace(/\s+/g,'').toLowerCase())}"><button type="button" class="rz" data-zoom="${i}" aria-label="${esc(x.title)} 표지 크게 보기">${cover({title:x.title,author:x.author,cover:x.cover})}<span class="zmag" aria-hidden="true"></span></button><button type="button" class="rpick" data-tog="${i}" aria-pressed="${sel}"${have?' disabled':''}><b>${esc(x.title)}${x.author?`<span class="rau"> - ${esc(x.author)}</span>`:''}</b><small>${esc(x.publisher||'')}${x.pages?' · '+esc(x.pages)+'쪽':''}</small><em>${have?'이미 서가에 있어요':R.to==='ex'?'이 책으로 교환하기':sel?'✓ 골랐어요':'눌러서 고르기'}</em></button></div>`}).join('')}</div>${R.more&&api()?`<button class="btn ghost morek" id="moreK"${R.busy?' disabled':''}>${R.busy?'<i class="spin sm"></i> 더 찾는 중… (10초쯤)':'검색 결과 더 보기'}</button>`:''}</div>
+  <div class="res">${R.busy&&!R.res.length?`<div class="kload" role="status"><img src="${BOFU.magni}" alt=""><b>교보문고에서 책을 찾고 있어요</b><span>책이 많으면 10초쯤 걸려요. 조금만 기다려 주세요.</span><i class="spin" aria-hidden="true"></i></div>`:''}${R.res.length?`<p class="rcount">‘<b>${esc(R.q)}</b>’ 검색 결과 <b>${R.res.length}권</b>. ${R.to==='ex'?'교환할 책을 누르세요.':'담을 책을 <b>눌러서 여러 권</b> 고르세요. 표지를 누르면 크게 보여요.'}</p><label class="rfilt"><span>결과 안에서 다시 찾기</span><input id="rF" type="search" placeholder="제목이나 작가 이름 (예: 2권, 세르반테스)" value="${esc(R.f||'')}" autocomplete="off"><em id="rFn"></em></label>`:''}<div class="rgrid">${R.res.map((x,i)=>{const have=(R.to==='shelf'||R.to==='guest')&&(dupOf(x)||R.done.has(x.isbn||x.title));const sel=R.sel.has(i);return `<div class="rcard${have?' have':''}${sel?' on':''}" data-k="${esc((x.title+' '+(x.author||'')+' '+(x.publisher||'')).replace(/\s+/g,'').toLowerCase())}"><button type="button" class="rz" data-zoom="${i}" aria-label="${esc(x.title)} 표지 크게 보기">${cover({title:x.title,author:x.author,cover:x.cover})}<span class="zmag" aria-hidden="true"></span></button><button type="button" class="rpick" data-tog="${i}" aria-pressed="${sel}"${have?' disabled':''}><b>${esc(x.title)}${x.author?`<span class="rau"> - ${esc(x.author)}</span>`:''}</b><small>${esc(x.publisher||'')}${x.pages?' · '+esc(x.pages)+'쪽':''}</small>${AUTO&&(R.to==='shelf'||R.to==='guest')&&!have?(g=>`<i class="gpred">${GC[g]?GC[g]+' ':''}${esc(g)}</i>`)(autoGenre(x)):''}<em>${have?'이미 서가에 있어요':R.to==='ex'?'이 책으로 교환하기':sel?'✓ 골랐어요':'눌러서 고르기'}</em></button></div>`}).join('')}</div>${R.more&&api()?`<button class="btn ghost morek" id="moreK"${R.busy?' disabled':''}>${R.busy?'<i class="spin sm"></i> 더 찾는 중… (10초쯤)':'검색 결과 더 보기'}</button>`:''}</div>
   ${R.res.length&&R.to!=='ex'?`<div class="selbar"><span><b id="selN">${R.sel.size}</b>권 골랐어요</span>${R.sel.size?'<button type="button" class="chip" id="selClr">고른 것 지우기</button>':''}<button type="button" class="btn" id="bulkAdd"${R.sel.size?'':' disabled'}>${R.to==='wish'?'희망도서에 담기':R.to==='guest'?GUEST+'에 꽂기':'서가에 꽂기'}</button></div>`:''}`
  :`<form id="df" class="fg" style="margin-top:14px">
   <label>도서명<input name="title" required value="${esc(e.title||'')}"></label><label>저자<input name="author" value="${esc(e.author||'')}"></label><label>출판사<input name="publisher" value="${esc(e.publisher||'')}"></label><label>쪽수<input name="pages" inputmode="numeric" value="${esc(e.pages||'')}"></label>
@@ -949,7 +960,7 @@ function drawReg(){
  dlg.querySelectorAll('[data-ow]').forEach(x=>x.onclick=()=>{R.owner=x.dataset.ow;drawReg()});
  dlg.querySelectorAll('[data-to]').forEach(x=>x.onclick=()=>{R.to=x.dataset.to;drawReg()});
  const sub=$('#sub');if(sub)sub.onchange=()=>{R.sub=sub.value;drawReg()};
- const oTo=$('#oTo');if(oTo)oTo.onchange=()=>{R.to=oTo.value;drawRegKeep()};const oOw=$('#oOw');if(oOw)oOw.onchange=()=>{R.owner=oOw.value};const oG=$('#oG');if(oG)oG.onchange=()=>{R.sub=oG.value;R.type=ZONE(oG.value);drawRegKeep()};
+ const oTo=$('#oTo');if(oTo)oTo.onchange=()=>{R.to=oTo.value;drawRegKeep()};const oOw=$('#oOw');if(oOw)oOw.onchange=()=>{R.owner=oOw.value};const oG=$('#oG');if(oG)oG.onchange=()=>{R.sub=oG.value;if(oG.value!=='__auto')R.type=ZONE(oG.value);drawRegKeep()};
  const ks=$('#ks');if(ks){const qi=ks.querySelector('input[name=q]');let pend=false;
   qi.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))pend=true});
   qi.addEventListener('compositionend',()=>{if(pend){pend=false;setTimeout(()=>ks.requestSubmit(),0)}});
@@ -965,7 +976,7 @@ function drawReg(){
   if(R.to==='wish'){put('wishes',{id:uid('w'),title:it.title,author:it.author,who:R.owner,priority:'언젠가',reason:'',status:'희망',cover:it.cover||'',isbn:it.isbn||'',date:today()});if(!quiet)toast('희망도서 신청함에 넣었어요');return true}
   if(dupOf(it)){if(!quiet)toast(`『${it.title}』은(는) 이미 서가에 있어요`);return false}
   const sv=serOf(it.title);
-  put('books',{id:uid('b'),title:it.title,author:it.author||'',publisher:it.publisher||'',pages:it.pages||'',isbn:it.isbn||'',cover:it.cover||'',genre,owner:R.owner,status:R.to==='guest'?'빌려온 책':'소장',from:'',due:'',color:'',series:sv.series,vol:sv.vol,seriesTotal:'',added:today()});
+  put('books',{id:uid('b'),title:it.title,author:it.author||'',publisher:it.publisher||'',pages:it.pages||'',isbn:it.isbn||'',cover:it.cover||'',genre:AUTO?autoGenre(it):genre,owner:R.owner,status:R.to==='guest'?'빌려온 책':'소장',from:'',due:'',color:'',series:sv.series,vol:sv.vol,seriesTotal:'',added:today()});
   R.done.add(it.isbn||it.title);
   if(!quiet)toast(R.to==='guest'?`『${it.title}』 ${GUEST}에 꽂았어요`:`『${it.title}』 서가에 꽂았어요`);return true};
  dlg.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{const i=+x.dataset.zoom;const it=R.res[i];const have=(R.to==='shelf'||R.to==='guest')&&(dupOf(it)||R.done.has(it.isbn||it.title));
@@ -983,7 +994,7 @@ function drawReg(){
   if(R.to==='ex'&&!R.editing){exEditor({title:o.title,author:o.author,publisher:o.publisher,cover:cv});return}
   if(R.to==='wish'&&!R.editing){put('wishes',{id:uid('w'),title:o.title,author:o.author,who:R.owner,priority:'언젠가',reason:'',status:'희망',cover:cv,date:today()});toast('희망도서에 넣었어요');close();return}
   if(!R.editing){const d=dupOf({title:o.title,isbn:(R.pre||{}).isbn});if(d){toast(`『${d.title}』은(는) 이미 서가에 있어요`);return}if(!o.series){const sv=serOf(o.title);o.series=sv.series;o.vol=o.vol||sv.vol}}
-  const b=Object.assign(R.editing?{...R.editing}:{id:uid('b'),added:today(),isbn:(R.pre||{}).isbn||''},o,{cover:cv,genre,owner:R.owner});
+  const b=Object.assign(R.editing?{...R.editing}:{id:uid('b'),added:today(),isbn:(R.pre||{}).isbn||''},o,{cover:cv,genre:AUTO?autoGenre(o):genre,owner:R.owner});
   put('books',b);if(R.pre&&R.pre.wishId){const w=S.wishes.find(x=>x.id===R.pre.wishId);if(w){w.status='구매함';put('wishes',w)}}
   toast(R.editing?'고쳤어요':`『${b.title}』 서가에 꽂았어요`);R.editing?loanCard(b.id,false):close()};
 }
