@@ -249,15 +249,13 @@ background-color:#6A4730;background-image:linear-gradient(#0000 calc(var(--rh) -
 .case{margin:22px 0 0}
 .case .shelf{border-bottom:0;border-radius:12px 12px 0 0;box-shadow:inset 0 8px 16px #0005}
 .rail{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px 10px;background:linear-gradient(#B98455,#9C6A41);border:0 solid var(--wood);border-radius:0 0 12px 12px;box-shadow:inset 0 2px 0 #d9a874,inset 0 -3px 0 #7a5235,0 5px 0 var(--woodd)}
-.plate{display:inline-flex;align-items:center;gap:10px;padding:5px 10px;background:linear-gradient(135deg,#E6C77E,#B8893F 55%,#D9B466);border-radius:4px;box-shadow:0 1px 0 #fff6,0 2px 3px #0005;position:relative}
-.plate::before{content:"";position:absolute;inset:4px 18px;background:#FBF5E8;border-radius:2px;box-shadow:inset 0 1px 2px #0003}
-.plate>*{position:relative}
-.plate small{font:700 15px 'Nanum Gothic Coding',monospace;color:#fff;background:#3E5A3A;border-radius:3px;padding:1px 7px;margin-left:12px}
-.plate b{font:700 17px 'Gowun Batang',serif;color:#3E2C1E}
-.plate em{font:700 14px 'Nanum Gothic Coding',monospace;font-style:normal;color:#7a5a3a;margin-right:12px}
-.plate .scr{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8,#7a5a2a);left:6px}
-.plate .scr:last-child{left:auto;right:6px}
-.gcase .plate small{background:#8a6a3a}
+.plate{position:relative;display:inline-flex;align-items:center;gap:8px;padding:4px 18px 4px 6px;background:linear-gradient(180deg,#fffdf8f5,#f6efe3e6);border:1.5px solid #ffffffb0;border-radius:999px;box-shadow:0 0 0 4px #ffffff1f,0 0 22px #fff4e099,0 3px 8px #3e2c1e33;animation:float 4s ease-in-out infinite}
+.plate img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.plate small{font:13px 'Gowun Batang',serif;color:#9b8466}
+.plate b{font:700 18px 'Gowun Batang',serif;color:#3E2C1E}
+.plate em{font:700 14px 'Gowun Batang',serif;font-style:normal;color:#8a6f50;background:#efe5d3;border-radius:999px;padding:1px 9px}
+@keyframes float{50%{translate:0 -2px;box-shadow:0 0 0 4px #ffffff26,0 0 28px #fff4e0bb,0 5px 10px #3e2c1e2a}}
+@media(prefers-reduced-motion:reduce){.plate{animation:none}}
 .rnote{position:absolute;right:20px;font:15px 'Gowun Batang',serif;color:#FBF0DC}
 .sortw{display:flex;align-items:center;gap:6px;flex:none}.sortw span{font:700 14px 'Gowun Batang',serif;color:#6b5640}
 .sortw select{font:700 15px 'Gowun Batang',serif;color:#3E2C1E;background:#FBF5E8;border:2px solid #d8c6a4;border-radius:999px;padding:8px 30px 8px 14px;appearance:none;background-image:linear-gradient(45deg,#0000 50%,#6b5640 50%),linear-gradient(135deg,#6b5640 50%,#0000 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
@@ -280,9 +278,15 @@ background-color:#6A4730;background-image:linear-gradient(#0000 calc(var(--rh) -
 .series{display:flex;gap:2px;align-items:flex-end;padding:0 4px;position:relative}
 .series{margin:0 8px 0 2px}.series:first-child{margin-left:0}
 .sdivs{padding-right:3px}
-.sdiv{display:flex;flex-direction:column;align-items:center;gap:4px;width:30px;padding:0 0 6px;background:#F6EDD6;border:1px solid #c9b48a;border-radius:6px 6px 0 0;box-shadow:2px 0 4px #0004,inset 0 4px 0 #B8473C;overflow:hidden}
-.sdiv em{display:block;width:100%;padding:7px 0 3px;font:700 12px/1 'Nanum Gothic Coding',monospace;font-style:normal;text-align:center;color:#9a3a2e;border-bottom:1px dashed #c9b48a}
-.sdiv b{writing-mode:vertical-rl;font:700 14px/1 'Gowun Batang',serif;color:#3E2C1E;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;min-height:0}
+.sdiv{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:30px;padding:22px 0 12px;cursor:grab;background:linear-gradient(180deg,#fffefb,#f7f0e4ee 70%,#f2e9dacc);border-radius:15px 15px 3px 3px;box-shadow:0 0 14px #fff6e4aa,inset 0 0 0 1px #ffffffb0,2px 0 6px #0003;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,radial-gradient(circle 4px at 50% 0,#000 97%,#0000) bottom/10px 5px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,radial-gradient(circle 4px at 50% 0,#000 97%,#0000) bottom/10px 5px repeat-x}
+.sdiv .eyes{position:absolute;top:8px;left:50%;width:16px;height:8px;translate:-50% 0;background:radial-gradient(circle 2px at 3px 3px,#3E2C1E 95%,#0000),radial-gradient(circle 2px at 13px 3px,#3E2C1E 95%,#0000),radial-gradient(ellipse 3px 2px at 1px 7px,#F2A7A0aa 90%,#0000),radial-gradient(ellipse 3px 2px at 15px 7px,#F2A7A0aa 90%,#0000)}
+.sdiv em{display:block;font:700 12px/1 'Gowun Batang',serif;font-style:normal;color:#8a6f50;background:#efe5d3;border-radius:999px;padding:2px 4px;white-space:nowrap}
+.sdiv b{writing-mode:vertical-rl;font:700 14px/1 'Gowun Batang',serif;color:#5a4634;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;min-height:0;margin-top:3px}
+.sdiv:active{cursor:grabbing}
+.spine[draggable=true]{cursor:pointer}
+.shelf.dropok{outline:3px dashed #fffaf0cc;outline-offset:-8px;box-shadow:inset 0 0 40px #fff4e080,inset 0 8px 16px #0005}
+.shelf.dropok::after{content:attr(data-drop);position:absolute;top:10px;left:50%;translate:-50% 0;padding:6px 16px;border-radius:999px;background:#fffdf8ee;color:#3E2C1E;font:700 16px 'Gowun Batang',serif;box-shadow:0 0 18px #fff;pointer-events:none;z-index:5;white-space:nowrap}
+.dragging{opacity:.35}
 .series>.slot{position:relative;z-index:1}
 .peek{position:absolute;right:10px;bottom:15px;width:72px;pointer-events:none}
 .covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px}
@@ -443,6 +447,7 @@ details.sc[open] summary{margin-bottom:10px}details.sc textarea{margin-top:8px}
 .gtr input.gcode{font-family:'Nanum Gothic Coding',monospace;text-align:center;padding:7px 4px}.gtr .gpre{text-align:center;padding:7px 4px}
 .gx{width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--soft);font-size:20px;cursor:pointer}.gx:hover{background:#e7a0a033;color:var(--red)}
 .gtr.add{grid-template-columns:64px minmax(0,1fr) 108px 94px;margin-top:6px;padding-top:8px;border-top:1.5px dashed var(--line)}
+.spine.img .cnl{background:#fffdf8d9;border-color:#fff8;box-shadow:0 0 6px #fff6}
 .spine .cnl i{display:block;font:700 9.5px/12px 'Nanum Gothic Coding',monospace;font-style:normal;border-bottom:1px solid #0002;margin-bottom:1px}
 .set section{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:20px}
 .set h3{font-size:20px;margin-bottom:8px}
@@ -455,7 +460,11 @@ details.sc[open] summary{margin-bottom:10px}details.sc textarea{margin-top:8px}
 .toast.on{opacity:1;translate:-50% -6px}
 .reg h2{font-size:26px}
 .reg .tabsb{display:flex;gap:8px;margin:12px 0}
-.res{display:grid;gap:12px;margin-top:12px;max-height:58vh;overflow:auto;padding:2px 4px 4px 2px}
+.reghead{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-right:56px}.reghead .tabsb{margin:0}
+.opts3{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px;padding:10px 12px;background:var(--paper2);border:2px solid var(--line);border-radius:16px}
+.osel{display:flex;align-items:center;gap:8px;flex:1 1 200px}.osel span{flex:none;font:700 15px 'Gowun Batang',serif;color:#6b5640}
+.osel select{flex:1;min-width:0;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 10px;font:700 16px 'Gowun Batang',serif;color:var(--ink)}
+.res{display:grid;gap:12px;margin-top:12px;max-height:max(320px,calc(100dvh - 330px));overflow:auto;padding:2px 4px 4px 2px}
 .rcount{font-size:16px!important;color:var(--ink)!important;line-height:1.5}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .rcard{position:relative;display:grid;grid-template-columns:104px 1fr;gap:0;border:2.5px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden;transition:transform .08s,box-shadow .12s,border-color .12s;box-shadow:0 3px 0 var(--line)}
@@ -627,7 +636,7 @@ const shelfCmp=k=>({
 })[k]||((a,c)=>0);
 function arrange(gs){const cmp=shelfCmp(F.sort);const groups={};const units=[];gs.forEach(b=>{const sv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const k=serKey(sv.series);if(k){if(!groups[k]){groups[k]=[];units.push({s:sv.series,bs:groups[k]})}groups[k].push(b)}else units.push({b})});
  units.forEach(u=>{if(u.bs){u.bs.sort((a,c)=>(+(a.vol||serOf(a.title).vol)||0)-(+(c.vol||serOf(c.title).vol)||0));u.rep=F.sort==='new'?[...u.bs].sort(cmp)[0]:u.bs[0]}else u.rep=u.b});units.sort((x,y)=>cmp(x.rep,y.rep));
- return units.map(u=>{if(!u.bs||u.bs.length<2)return u.bs?spineHTML(u.bs[0]):spineHTML(u.b);const tot=u.bs[0].seriesTotal;const h=GH[u.bs[0].genre]||200;const lab=`${u.bs.length}${tot?'/'+esc(tot):'권'}`;return `<div class="series" style="--h:${h}px"><div class="slot sdivs"><span class="sdiv" style="height:${h+14}px" title="${esc(u.s)} · ${lab}${tot&&+tot===u.bs.length?' 완질':''}"><em>${lab}</em><b>${esc(u.s)}</b>${tot&&+tot===u.bs.length?'<em style="border:0;border-top:1px dashed #c9b48a;padding:3px 0 0">완질</em>':''}</span></div>${u.bs.map(spineHTML).join('')}</div>`}).join('')}
+ return units.map(u=>{if(!u.bs||u.bs.length<2)return u.bs?spineHTML(u.bs[0]):spineHTML(u.b);const tot=u.bs[0].seriesTotal;const h=GH[u.bs[0].genre]||200;const lab=`${u.bs.length}${tot?'/'+esc(tot):'권'}`;return `<div class="series" style="--h:${h}px"><div class="slot sdivs"><span class="sdiv" draggable="true" data-ids="${u.bs.map(x=>x.id).join(',')}" style="height:${h+14}px" title="${esc(u.s)} · ${lab}${tot&&+tot===u.bs.length?' 완질':''}"><i class="eyes" aria-hidden="true"></i><em>${lab}</em><b>${esc(u.s)}</b>${tot&&+tot===u.bs.length?'<em style="border:0;border-top:1px dashed #c9b48a;padding:3px 0 0">완질</em>':''}</span></div>${u.bs.map(spineHTML).join('')}</div>`}).join('')}
 function fixNos(){let ch=false;[...S.books].sort((a,c)=>(a.added||'').localeCompare(c.added||'')||a.title.localeCompare(c.title,'ko')).forEach(b=>{const pre=GP[b.genre]||'기';if(!b.no||!b.no.startsWith(pre+'-')){b.no='';b.no=nextNo(b.genre);ch=true;if(api())remote({action:'put',kind:'books',item:b})}});if(ch)save()}
 const perPerson=id=>{const m={};readsOf(id).forEach(r=>m[r.person]=(m[r.person]||0)+1);return m};
 const rereadTotal=id=>Object.values(perPerson(id)).reduce((a,n)=>a+Math.max(0,n-1),0);
@@ -660,7 +669,7 @@ function spineHTML(b){
  for(cols=1;cols<=3;cols++){const avail=h-12-rrH-18-volH-labH-6;fs=Math.min(fsMax,Math.floor(avail/(Math.ceil(len/cols)*1.08+.2)));if(fs>=12||cols===3)break}
  fs=Math.max(10,fs);if(cols>1){w=Math.max(w,Math.ceil(cols*fs*1.22+8));labH=lab(w)}
  const pb=18+volH+labH;
- return `<div class="slot"><button class="spine${b.cover?' img':''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${b.cover?`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `:''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px"><span class="stt">${esc(t)}</span>${vol}${gl?`<span class="cnl" style="bottom:${14+volH}px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>esc(x.trim())).join('<br>')}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
+ return `<div class="slot"><button draggable="true" class="spine${b.cover?' img':''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${b.cover?`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `:''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px"><span class="stt">${esc(t)}</span>${vol}${gl?`<span class="cnl" style="bottom:${14+volH}px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>esc(x.trim())).join('<br>')}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
 }
 function vShelf(){
  const list=S.books.filter(match);
@@ -670,8 +679,8 @@ function vShelf(){
  else{
   body=ZONES.filter(z=>list.some(b=>!isGuest(b)&&ZONE(b.genre)===z)).map((g,gi)=>{
    const gs=list.filter(b=>!isGuest(b)&&ZONE(b.genre)===g);
-   return `<section class="case" aria-label="서가 ${'ABC'[ZONES.indexOf(g)]} ${esc(g)}"><div class="shelf" style="--rh:${GH0[g]+46}px">`+arrange(gs)+`<div class="slot"><span class="bookend"></span></div></div><div class="rail"><span class="plate"><i class="scr"></i><small>${'ABC'[ZONES.indexOf(g)]}</small><b>${esc(g)}</b><em>${gs.length}권</em><i class="scr"></i></span></div></section>`;
-  }).join('')+(()=>{const gs=list.filter(isGuest);return gs.length?`<section class="case gcase" aria-label="${GUEST}"><div class="shelf guest" style="--rh:286px">${arrange(gs)}<div class="slot"><span class="bookend"></span></div></div><div class="rail"><span class="plate"><i class="scr"></i><small>잠시</small><b>${GUEST}</b><em>${gs.length}권</em><i class="scr"></i></span><span class="rnote">도서관이나 친구에게 빌린 책</span></div></section>`:''})();
+   return `<section class="case" aria-label="서가 ${'ABC'[ZONES.indexOf(g)]} ${esc(g)}"><div class="shelf" data-zone="${esc(g)}" style="--rh:${GH0[g]+46}px">`+arrange(gs)+`<div class="slot"><span class="bookend"></span></div></div><div class="rail"><span class="plate"><img src="${FACES[[0,4,5][ZONES.indexOf(g)]||0]}" alt=""><small>서가 ${'ABC'[ZONES.indexOf(g)]}</small><b>${esc(g)}</b><em>${gs.length}권</em></span></div></section>`;
+  }).join('')+(()=>{const gs=list.filter(isGuest);return gs.length?`<section class="case gcase" aria-label="${GUEST}"><div class="shelf guest" data-zone="guest" style="--rh:286px">${arrange(gs)}<div class="slot"><span class="bookend"></span></div></div><div class="rail"><span class="plate"><img src="${FACES[6]}" alt=""><small>잠시</small><b>${GUEST}</b><em>${gs.length}권</em></span><span class="rnote">도서관이나 친구에게 빌린 책</span></div></section>`:''})();
  }
  const mon=S.reads.filter(r=>(r.date||'').slice(0,7)===today().slice(0,7)).length;
  return `<div class="greet"><img src="${BOFU.read}" alt=""><p><b>오늘은 어떤 책을 꺼내 볼까요?</b><span>${S.books.filter(b=>!isGuest(b)).length}권 꽂혀 있어요 · 이번 달 ${mon}번 읽음 · 희망도서 ${S.wishes.filter(w=>w.status!=='구매함').length}권</span></p><a class="rec" href="#board"><img src="${AST.star}" alt=""><span>보푸의 추천</span></a></div>
@@ -916,16 +925,16 @@ function drawRegKeep(){const r=document.querySelector('#dlg .res')||document.que
 function drawReg(){
  const e=R.editing||R.pre||{};
  syncG();if(!ZONES.includes(R.type))R.type='일반 책';const gz=GENRES.filter(g=>ZONE(g)===R.type);const genre=gz.includes(R.sub)?R.sub:(gz[0]||R.type);
- dlg.innerHTML=`<button class="x" id="xb" aria-label="닫기">×</button><div class="reg"><h2 style="font-size:24px">${R.editing?'책 정보 고치기':'책 들여오기'}</h2>
- ${R.editing?'':`<div class="tabsb"><button class="chip" data-rt="search" aria-pressed="${R.tab==='search'}">교보문고 검색</button><button class="chip" data-rt="direct" aria-pressed="${R.tab==='direct'}">직접 등록</button></div>`}
- <div class="opts2">
-  ${R.editing?'':`<div class="oc wide"><span class="k">어디에 둘까요</span>${[['shelf','우리 서가'],['guest',GUEST+' (빌린 책)'],['ex','교환독서'],['wish','희망도서 (살 책)']].map(([k,l])=>`<button class="chip" data-to="${k}" aria-pressed="${R.to===k}">${l}</button>`).join('')}</div>`}
-  <div class="oc"><span class="k">${R.to==='wish'&&!R.editing?'신청인':R.to==='guest'?'읽는 사람':'책방지기'}</span>${S.people.map(p=>`<button class="chip" data-ow="${p.id}" aria-pressed="${R.owner===p.id}">${av(p)}${esc(p.name)}</button>`).join('')}</div>
-  <div class="oc"><span class="k">구역 · 장르</span>${ZONES.map(t=>`<button class="chip" data-ty="${t}" aria-pressed="${R.type===t}">${t}</button>`).join('')}${gz.length>1?`<select class="chip" id="sub" aria-label="장르">${gz.map(g=>`<option${g===genre?' selected':''}>${esc(g)}</option>`).join('')}</select>`:''}</div>
+ dlg.innerHTML=`<button class="x" id="xb" aria-label="닫기">×</button><div class="reg"><div class="reghead"><h2 style="font-size:24px;margin:0">${R.editing?'책 정보 고치기':'책 들여오기'}</h2>
+ ${R.editing?'':`<div class="tabsb"><button class="chip" data-rt="search" aria-pressed="${R.tab==='search'}">교보문고 검색</button><button class="chip" data-rt="direct" aria-pressed="${R.tab==='direct'}">직접 등록</button></div>`}</div>
+ <div class="opts3">
+  ${R.editing?'':`<label class="osel"><span>어디에</span><select id="oTo">${[['shelf','우리 서가'],['guest',GUEST+' (빌린 책)'],['ex','교환독서'],['wish','희망도서 (살 책)']].map(([k,l])=>`<option value="${k}"${R.to===k?' selected':''}>${l}</option>`).join('')}</select></label>`}
+  <label class="osel"><span>${R.to==='wish'&&!R.editing?'신청인':R.to==='guest'?'읽는 사람':'책방지기'}</span><select id="oOw">${S.people.map(p=>`<option value="${p.id}"${R.owner===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+  ${R.to==='wish'&&!R.editing?'':`<label class="osel"><span>장르</span><select id="oG">${ZONES.map(z=>`<optgroup label="${z}">${GENRES.filter(g=>ZONE(g)===z).map(g=>`<option value="${esc(g)}"${g===genre?' selected':''}>${z==='일반 책'&&GC[g]?GC[g]+' '+esc(g):esc(g)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
  </div>
  ${R.tab==='search'&&!R.editing?`<form class="bar" id="ks" style="margin-top:14px"><input class="search" name="q" placeholder="제목, 저자, ISBN" aria-label="교보문고 검색" value="${esc(R.q||'')}" autofocus><button class="btn">${R.busy?'찾는 중…':'검색'}</button></form>
   ${api()?'':'<p class="sample" style="display:inline-block">미리보기에서는 예시 목록에서만 찾아요. 설정에 앱스 스크립트 주소를 넣으면 교보문고에서 검색합니다.</p>'}
-  <div class="res">${R.busy&&!R.res.length?`<div class="kload" role="status"><img src="${BOFU.magni}" alt=""><b>교보문고에서 책을 찾고 있어요</b><span>책이 많으면 10초쯤 걸려요. 조금만 기다려 주세요.</span><i class="spin" aria-hidden="true"></i></div>`:''}${R.res.length?`<p class="rcount"><b>${R.res.length}권</b>을 찾았어요. ${R.to==='ex'?'교환할 책을 누르세요.':'담을 책을 <b>눌러서 여러 권</b> 고르세요. 표지를 누르면 크게 보여요.'}</p><label class="rfilt"><span>결과 안에서 다시 찾기</span><input id="rF" type="search" placeholder="제목이나 작가 이름 (예: 2권, 세르반테스)" value="${esc(R.f||'')}" autocomplete="off"><em id="rFn"></em></label>`:''}<div class="rgrid">${R.res.map((x,i)=>{const have=(R.to==='shelf'||R.to==='guest')&&(dupOf(x)||R.done.has(x.isbn||x.title));const sel=R.sel.has(i);return `<div class="rcard${have?' have':''}${sel?' on':''}" data-k="${esc((x.title+' '+(x.author||'')+' '+(x.publisher||'')).replace(/\s+/g,'').toLowerCase())}"><button type="button" class="rz" data-zoom="${i}" aria-label="${esc(x.title)} 표지 크게 보기">${cover({title:x.title,author:x.author,cover:x.cover})}<span class="zmag" aria-hidden="true"></span></button><button type="button" class="rpick" data-tog="${i}" aria-pressed="${sel}"${have?' disabled':''}><b>${esc(x.title)}${x.author?`<span class="rau"> - ${esc(x.author)}</span>`:''}</b><small>${esc(x.publisher||'')}${x.pages?' · '+esc(x.pages)+'쪽':''}</small><em>${have?'이미 서가에 있어요':R.to==='ex'?'이 책으로 교환하기':sel?'✓ 골랐어요':'눌러서 고르기'}</em></button></div>`}).join('')}</div>${R.more&&api()?`<button class="btn ghost morek" id="moreK"${R.busy?' disabled':''}>${R.busy?'<i class="spin sm"></i> 더 찾는 중… (10초쯤)':'검색 결과 더 보기'}</button>`:''}</div>
+  <div class="res">${R.busy&&!R.res.length?`<div class="kload" role="status"><img src="${BOFU.magni}" alt=""><b>교보문고에서 책을 찾고 있어요</b><span>책이 많으면 10초쯤 걸려요. 조금만 기다려 주세요.</span><i class="spin" aria-hidden="true"></i></div>`:''}${R.res.length?`<p class="rcount">‘<b>${esc(R.q)}</b>’ 검색 결과 <b>${R.res.length}권</b>. ${R.to==='ex'?'교환할 책을 누르세요.':'담을 책을 <b>눌러서 여러 권</b> 고르세요. 표지를 누르면 크게 보여요.'}</p><label class="rfilt"><span>결과 안에서 다시 찾기</span><input id="rF" type="search" placeholder="제목이나 작가 이름 (예: 2권, 세르반테스)" value="${esc(R.f||'')}" autocomplete="off"><em id="rFn"></em></label>`:''}<div class="rgrid">${R.res.map((x,i)=>{const have=(R.to==='shelf'||R.to==='guest')&&(dupOf(x)||R.done.has(x.isbn||x.title));const sel=R.sel.has(i);return `<div class="rcard${have?' have':''}${sel?' on':''}" data-k="${esc((x.title+' '+(x.author||'')+' '+(x.publisher||'')).replace(/\s+/g,'').toLowerCase())}"><button type="button" class="rz" data-zoom="${i}" aria-label="${esc(x.title)} 표지 크게 보기">${cover({title:x.title,author:x.author,cover:x.cover})}<span class="zmag" aria-hidden="true"></span></button><button type="button" class="rpick" data-tog="${i}" aria-pressed="${sel}"${have?' disabled':''}><b>${esc(x.title)}${x.author?`<span class="rau"> - ${esc(x.author)}</span>`:''}</b><small>${esc(x.publisher||'')}${x.pages?' · '+esc(x.pages)+'쪽':''}</small><em>${have?'이미 서가에 있어요':R.to==='ex'?'이 책으로 교환하기':sel?'✓ 골랐어요':'눌러서 고르기'}</em></button></div>`}).join('')}</div>${R.more&&api()?`<button class="btn ghost morek" id="moreK"${R.busy?' disabled':''}>${R.busy?'<i class="spin sm"></i> 더 찾는 중… (10초쯤)':'검색 결과 더 보기'}</button>`:''}</div>
   ${R.res.length&&R.to!=='ex'?`<div class="selbar"><span><b id="selN">${R.sel.size}</b>권 골랐어요</span>${R.sel.size?'<button type="button" class="chip" id="selClr">고른 것 지우기</button>':''}<button type="button" class="btn" id="bulkAdd"${R.sel.size?'':' disabled'}>${R.to==='wish'?'희망도서에 담기':R.to==='guest'?GUEST+'에 꽂기':'서가에 꽂기'}</button></div>`:''}`
  :`<form id="df" class="fg" style="margin-top:14px">
   <label>도서명<input name="title" required value="${esc(e.title||'')}"></label><label>저자<input name="author" value="${esc(e.author||'')}"></label><label>출판사<input name="publisher" value="${esc(e.publisher||'')}"></label><label>쪽수<input name="pages" inputmode="numeric" value="${esc(e.pages||'')}"></label>
@@ -940,12 +949,18 @@ function drawReg(){
  dlg.querySelectorAll('[data-ow]').forEach(x=>x.onclick=()=>{R.owner=x.dataset.ow;drawReg()});
  dlg.querySelectorAll('[data-to]').forEach(x=>x.onclick=()=>{R.to=x.dataset.to;drawReg()});
  const sub=$('#sub');if(sub)sub.onchange=()=>{R.sub=sub.value;drawReg()};
- const ks=$('#ks');if(ks){const qi=ks.querySelector('input[name=q]');let pend=false;qi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229)pend=true;else ks.requestSubmit()}});qi.addEventListener('compositionend',()=>{if(pend){pend=false;setTimeout(()=>ks.requestSubmit(),0)}});}
- if(ks)ks.onsubmit=async ev=>{ev.preventDefault();if(R.busy)return;const q=new FormData(ks).get('q').trim();if(!q)return;R.busy=true;
-  R.q=q;R.page=1;R.res=[];R.sel=new Set();R.f='';drawReg();if(api()){try{const r=await fetch(api()+'?action=kyobo&page=1&q='+encodeURIComponent(q)+KEYQ());const d=await r.json();R.res=d.items||[];R.more=!!d.more}catch(e){R.res=[];R.more=false;toast('교보문고 검색에 실패했어요')}}
-  else R.res=DEMO.filter(d=>(d[0]+d[1]+d[4]).includes(q)).map(d=>({title:d[0],author:d[1],publisher:d[2],pages:d[3],isbn:d[4],cover:''}));
-  R.busy=false;if(!R.res.length)toast('검색 결과가 없어요. 직접 등록을 써 보세요');drawReg()};
- const mk=$('#moreK');if(mk)mk.onclick=async()=>{if(R.busy)return;R.busy=true;drawRegKeep();try{const r=await fetch(api()+'?action=kyobo&page='+(R.page+1)+'&q='+encodeURIComponent(R.q)+KEYQ());const d=await r.json();const seen=new Set(R.res.map(x=>x.isbn||x.title));(d.items||[]).forEach(x=>{if(!seen.has(x.isbn||x.title))R.res.push(x)});R.page++;R.more=!!d.more&&(d.items||[]).length>0}catch(e){toast('더 불러오지 못했어요')}R.busy=false;drawRegKeep()};
+ const oTo=$('#oTo');if(oTo)oTo.onchange=()=>{R.to=oTo.value;drawRegKeep()};const oOw=$('#oOw');if(oOw)oOw.onchange=()=>{R.owner=oOw.value};const oG=$('#oG');if(oG)oG.onchange=()=>{R.sub=oG.value;R.type=ZONE(oG.value);drawRegKeep()};
+ const ks=$('#ks');if(ks){const qi=ks.querySelector('input[name=q]');let pend=false;
+  qi.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))pend=true});
+  qi.addEventListener('compositionend',()=>{if(pend){pend=false;setTimeout(()=>ks.requestSubmit(),0)}});
+  ks.onsubmit=async ev=>{ev.preventDefault();const q=qi.value.trim();if(!q)return;if(R.busy&&R.q===q)return;
+   const my=R.seq=(R.seq||0)+1;R.busy=true;R.q=q;R.page=1;R.res=[];R.more=false;R.sel=new Set();R.f='';drawReg();
+   let res=[],more=false;
+   if(api()){try{const r=await fetch(api()+'?action=kyobo&page=1&q='+encodeURIComponent(q)+KEYQ());const d=await r.json();res=d.items||[];more=!!d.more}catch(e){if(my===R.seq)toast('교보문고 검색에 실패했어요')}}
+   else res=DEMO.filter(d=>(d[0]+d[1]+d[4]).includes(q)).map(d=>({title:d[0],author:d[1],publisher:d[2],pages:d[3],isbn:d[4],cover:''}));
+   if(my!==R.seq)return;R.res=res;R.more=more;R.busy=false;if(!R.res.length)toast('검색 결과가 없어요. 직접 등록을 써 보세요');drawReg()}}
+ const mk=$('#moreK');if(mk)mk.onclick=async()=>{if(R.busy)return;const my=R.seq=(R.seq||0)+1;const q=R.q;R.busy=true;drawRegKeep();let d=null;try{const r=await fetch(api()+'?action=kyobo&page='+(R.page+1)+'&q='+encodeURIComponent(q)+KEYQ());d=await r.json()}catch(e){if(my===R.seq)toast('더 불러오지 못했어요')}
+  if(my!==R.seq||q!==R.q)return;if(d){const seen=new Set(R.res.map(x=>x.isbn||x.title));(d.items||[]).forEach(x=>{if(!seen.has(x.isbn||x.title))R.res.push(x)});R.page++;R.more=!!d.more&&(d.items||[]).length>0}R.busy=false;drawRegKeep()};
  const addIt=(it,quiet)=>{
   if(R.to==='wish'){put('wishes',{id:uid('w'),title:it.title,author:it.author,who:R.owner,priority:'언젠가',reason:'',status:'희망',cover:it.cover||'',isbn:it.isbn||'',date:today()});if(!quiet)toast('희망도서 신청함에 넣었어요');return true}
   if(dupOf(it)){if(!quiet)toast(`『${it.title}』은(는) 이미 서가에 있어요`);return false}
@@ -982,6 +997,20 @@ $('#addBtn').onclick=()=>{R.res=[];R.tab='search';openReg({to:'shelf'})};
  document.addEventListener('mouseover',e=>{const sp=e.target.closest('.spine');if(sp){if(sp!==cur)show(sp)}else if(cur)hide()});
  document.addEventListener('focusin',e=>{const sp=e.target.closest&&e.target.closest('.spine');sp?show(sp):hide()});
  addEventListener('scroll',hide,{passive:true});addEventListener('hashchange',hide);document.addEventListener('click',hide,true)})();
+(()=>{let ids=[];const zoneOf=b=>isGuest(b)?'guest':ZONE(b.genre);
+ const clear=()=>document.querySelectorAll('.dropok').forEach(x=>x.classList.remove('dropok'));
+ document.addEventListener('dragstart',e=>{const sd=e.target.closest&&e.target.closest('.sdiv');const sp=!sd&&e.target.closest&&e.target.closest('.spine');
+  if(sd)ids=sd.dataset.ids.split(',');else if(sp)ids=[sp.dataset.open];else return;
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',ids.join(','));(sd?sd.closest('.series'):sp).classList.add('dragging');const pk=document.getElementById('spPeek');if(pk)pk.classList.remove('on')});
+ document.addEventListener('dragend',()=>{document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'));clear();ids=[]});
+ document.addEventListener('dragover',e=>{const sh=e.target.closest&&e.target.closest('.shelf[data-zone]');if(!sh||!ids.length)return;const z=sh.dataset.zone;const b=book(ids[0]);if(!b||zoneOf(b)===z){clear();return}
+  e.preventDefault();e.dataTransfer.dropEffect='move';if(!sh.classList.contains('dropok')){clear();sh.classList.add('dropok');sh.dataset.drop=`여기에 놓으면 ${z==='guest'?GUEST:z+' 서가'}로 옮겨요`}});
+ document.addEventListener('dragleave',e=>{const sh=e.target.closest&&e.target.closest('.shelf');if(sh&&!sh.contains(e.relatedTarget))sh.classList.remove('dropok')});
+ document.addEventListener('drop',e=>{const sh=e.target.closest&&e.target.closest('.shelf[data-zone]');if(!sh||!ids.length)return;e.preventDefault();const z=sh.dataset.zone;
+  const gz=z==='guest'?[]:GENRES.filter(g=>ZONE(g)===z);const ng=z==='일반 책'&&gz.includes('문학')?'문학':gz[0];
+  let n=0,first='';ids.forEach(id=>{const b=book(id);if(!b||zoneOf(b)===z)return;if(z==='guest')b.status='빌려온 책';else{if(isGuest(b))b.status='소장';if(ZONE(b.genre)!==z&&ng)b.genre=ng}put('books',b);n++;first=first||b.title});
+  ids=[];clear();if(n){toast(`『${first}』${n>1?` 외 ${n-1}권`:''}을(를) ${z==='guest'?GUEST:z+' 서가'}로 옮겼어요`);route()}});
+})();
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-open],tr');if(!t)return;const d=t.dataset;
  if(d.open&&!ov.classList.contains('on')){$('#say').classList.remove('on');loanCard(d.open);return}
