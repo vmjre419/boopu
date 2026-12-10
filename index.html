@@ -863,8 +863,8 @@ const firstCh=t=>String(t||'').replace(/^[\s\[\(「『<〈"'.,]+/,'').charAt(0)|
 const cnLabel=b=>[GP[b.genre]||'기'];
 const keyT=b=>(b.series||b.title||'');
 const shelfCmp=k=>({
- tag:(a,c)=>(tagsOf(a)[0]||'힣힣').localeCompare(tagsOf(c)[0]||'힣힣','ko')||GENRES.indexOf(a.genre)-GENRES.indexOf(c.genre)||keyT(a).localeCompare(keyT(c),'ko'),
- call:(a,c)=>GENRES.indexOf(a.genre)-GENRES.indexOf(c.genre)||topicKey(a).localeCompare(topicKey(c),'ko')||String(a.author||'').localeCompare(String(c.author||''),'ko')||keyT(a).localeCompare(keyT(c),'ko'),
+ tag:(a,c)=>(tagsOf(a)[0]||'힣힣').localeCompare(tagsOf(c)[0]||'힣힣','ko')||(tagsOf(a)[1]||'\uffff').localeCompare(tagsOf(c)[1]||'\uffff','ko')||GENRES.indexOf(a.genre)-GENRES.indexOf(c.genre)||keyT(a).localeCompare(keyT(c),'ko'),
+ call:(a,c)=>GENRES.indexOf(a.genre)-GENRES.indexOf(c.genre)||topicKey(a).localeCompare(topicKey(c),'ko')||(tagsOf(a)[1]||'\uffff').localeCompare(tagsOf(c)[1]||'\uffff','ko')||String(a.author||'').localeCompare(String(c.author||''),'ko')||keyT(a).localeCompare(keyT(c),'ko'),
  title:(a,c)=>keyT(a).localeCompare(keyT(c),'ko'),
  author:(a,c)=>String(a.author||'힣').localeCompare(String(c.author||'힣'),'ko')||keyT(a).localeCompare(keyT(c),'ko'),
  new:(a,c)=>String(c.added||'').localeCompare(String(a.added||''))||keyT(a).localeCompare(keyT(c),'ko'),
