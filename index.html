@@ -43,6 +43,11 @@ main{max-width:none!important;padding-left:20px!important;padding-right:20px!imp
 .spine.faceo:hover{transform:translateY(-4px) rotate(-1deg)}
 .spine.dropbefore,.sdiv.dropbefore{box-shadow:-6px 0 0 #F5D36B,-10px 0 14px #F5D36B99!important}
 .shelf.dropend{outline:3px dashed #F5D36Baa;outline-offset:-6px}
+@media(min-width:900px){.toolbox:has(.tb2){display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px!important}
+.toolbox:has(.tb2) .tb1{display:contents}.toolbox:has(.tb2) .search{order:1;flex:1 1 280px;max-width:520px;min-height:46px}
+.toolbox:has(.tb2) .tb2{order:2;flex:0 1 auto;margin:0;padding:0;border:0;gap:8px 22px}
+.toolbox:has(.tb2) .sortw{order:3;margin-left:auto}}
+@media(min-width:900px) and (max-width:1599px){.toolbox:has(.tb2) .search{max-width:none}.toolbox:has(.tb2) .sortw{order:2}.toolbox:has(.tb2) .tb2{order:3;flex-basis:100%}}
 </style>
 </head>
 <body>
