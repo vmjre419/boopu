@@ -808,3 +808,8 @@ html.big .cv b{font-size:17px}
 .sc:has(#reAuto) .regen p{flex:none;font-size:13.5px}
 .sc:has(#reAuto) .regen .btn{align-self:flex-end}
 @media(max-width:560px){.sc:has(#reAuto){grid-template-columns:1fr}}
+
+/* 얇은 그림책: 진짜 책등 사진을 배경으로 넓게 깔고, 그 위에 큰 제목 */
+.spine.spbg{overflow:hidden}
+.spine.spbg .spbgi{position:absolute;inset:-4px;background:center/100% 100% no-repeat;filter:blur(2px) saturate(1.15);z-index:0}
+.spine.spbg::before{z-index:1}.spine.spbg .stt,.spine.spbg .sau,.spine.spbg .spub,.spine.spbg .band,.spine.spbg .rr{z-index:2}

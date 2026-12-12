@@ -172,13 +172,13 @@ function bookWH(b){const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==
  let w=hasSp&&!sz[2]?h*R:tmm*K;
  const wmin=Math.round((zn==='그림책'?24:16)*BK());let exact=hasSp,sp=!!b.spine;
  // 그림책 책등 사진이 너무 얇으면(글씨가 안 읽힘) 사진 대신 표지 끝 + 큰 제목 글씨로 보여 줘요
- if(zn==='그림책'&&hasSp&&h*R<wmin*.85){sp=false;exact=false;w=Math.max(wmin,tmm*K)}
+ let pad=false;if(zn==='그림책'&&hasSp&&h*R<wmin*.85){sp=false;pad=true;exact=false;w=Math.max(wmin,tmm*K)}
  if(w<wmin){w=wmin;exact=false}
  if(sp&&hasSp&&Math.abs(w-h*R)>2)exact=false;
- return {w:Math.round(w),h,exact,sp}}
+ return {w:Math.round(w),h,exact,sp,pad}}
 function bookH(b){return bookWH(b).h}
 function spineHTML(b){
- const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let {w,h,exact,sp}=bookWH(b);const isSp=!!b.spine&&zn!=='만화'&&sp!==false;const isPic=zn==='그림책'&&!!b.cover&&!isSp;
+ const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let {w,h,exact,sp,pad}=bookWH(b);const isSp=!!b.spine&&zn!=='만화'&&sp!==false;const isPic=zn==='그림책'&&(!!b.cover||pad)&&!isSp;
  const rn=rereadTotal(b.id);const rr=rn>0?`<span class="rr" title="다시 읽은 횟수 ${rn}번">${rn>99?'99+':rn}</span>`:'';const rrH=rn>0?18:0;
  if(zn==='그림책'&&S.settings.picFace===true){const hh=Math.round(h*.66),cr=COVR[b.id]||.8,ww=Math.round(Math.max(hh*.6,Math.min(hh*1.25,hh*cr)));return `<div class="slot"><button draggable="true" class="spine faceo${b.cover?' img':''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · 책방지기 ${esc(person(b.owner).name)}" style="width:${ww}px;height:${hh}px;background:${b.cover?`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `:''}${c};color:${txtOn(c)}">${b.cover?'':`<span class="ftt">${esc(b.title)}</span>`}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`}
  const dsv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const inLab=!!(dsv.vol&&ZONE(b.genre)==='일반 책'&&b.genre);const vol=dsv.vol&&!inLab?`<span class="vol">${esc(dsv.vol)}</span>`:'';const volH=dsv.vol&&!inLab?20:0;
@@ -189,7 +189,7 @@ function spineHTML(b){
  for(cols=1;cols<=(thin?1:3);cols++){const avail=h-12-rrH-18-volH-labH-6;fs=Math.min(fsMax,Math.floor(avail/(Math.ceil(len/cols)*1.08+.2)));if(fs>=12||cols===3)break}
  cols=Math.min(cols,thin?1:3);fs=Math.max(thin?8:10,fs);if(cols>1&&!isSp&&!b.cover){w=Math.max(w,Math.ceil(cols*fs*1.22+8));labH=lab(w)}
  const pb=18+volH+labH+(inLab?16:0);
- return `<div class="slot"><button draggable="true" class="spine${isSp?' img realsp':b.cover?(isPic?' img picsp':' img'):''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${isSp?`url(&quot;${esc(b.spine)}&quot;) center/${exact?'100% 100%':'contain'} no-repeat, `:b.cover?(isPic?`url(&quot;${esc(b.cover)}&quot;) 0% 50%/auto 100% no-repeat, `:`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `):''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px"><span class="stt">${esc(t)}</span>${vol}${isPic?`<span class="sau">${esc(String(b.author||'').split(/[,(·]/)[0].trim().slice(0,8))}</span><span class="spub">${esc(String(b.publisher||'').slice(0,5))}</span>`:''}${gl?`<span class="cnl" style="bottom:14px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>{x=x.trim();return x.length===4?esc(x.slice(0,2))+'<br>'+esc(x.slice(2)):esc(x)}).join('<br>')}${inLab?`<b class="cvol">${esc(dsv.vol)}</b>`:''}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
+ return `<div class="slot"><button draggable="true" class="spine${isSp?' img realsp':pad?' img picsp spbg':b.cover?(isPic?' img picsp':' img'):''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${pad?'':isSp?`url(&quot;${esc(b.spine)}&quot;) center/${exact?'100% 100%':'contain'} no-repeat, `:b.cover?(isPic?`url(&quot;${esc(b.cover)}&quot;) 0% 50%/auto 100% no-repeat, `:`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `):''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px">${pad?`<span class="spbgi" style="background-image:url(&quot;${esc(b.spine)}&quot;)"></span>`:''}<span class="stt">${esc(t)}</span>${vol}${isPic?`<span class="sau">${esc(String(b.author||'').split(/[,(·]/)[0].trim().slice(0,8))}</span><span class="spub">${esc(String(b.publisher||'').slice(0,5))}</span>`:''}${gl?`<span class="cnl" style="bottom:14px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>{x=x.trim();return x.length===4?esc(x.slice(0,2))+'<br>'+esc(x.slice(2)):esc(x)}).join('<br>')}${inLab?`<b class="cvol">${esc(dsv.vol)}</b>`:''}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
 }
 const FOLD=new Set((()=>{try{return JSON.parse(localStorage.getItem('chaek-fold')||'[]')}catch(e){return[]}})());
 function vShelf(){
@@ -262,7 +262,7 @@ function vLedger(){
   <label>책방지기 <select id="lbOwnSel">${S.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="btn sm" id="lbOwn"${LSEL.size?'':' disabled'}>로 바꾸기</button></label>
   <label>장르 <select id="lbGenSel">${ZONES.map(z=>`<optgroup label="${z}">${GENRES.filter(g=>ZONE(g)===z).map(g=>`<option value="${esc(g)}">${z==='일반 책'&&GC[g]?GC[g]+' ':''}${esc(g)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn sm" id="lbGen"${LSEL.size?'':' disabled'}>로 바꾸기</button></label>
   <label>태그 <input id="lbTagIn" placeholder="예: 교육" list="tagList">${tagList()}<button class="btn sm" id="lbTag"${LSEL.size?'':' disabled'}>붙이기</button></label>
-  <label>높이 <input id="lbHIn" inputmode="numeric" placeholder="mm (비우면 가장 큰 책)" style="width:170px"><button class="btn sm" id="lbHgt"${LSEL.size?'':' disabled'}>같은 높이로</button></label>
+  <label>높이 기준 <select id="lbHRef">${[...LSEL].map(id=>book(id)).filter(b=>b&&ZONE(b.genre)!=='만화').map(b=>`<option value="${b.id}">${esc(b.title.slice(0,18))} (${Math.round(bookWH(b).h/KMM())}mm)</option>`).join('')}<option value="__mm">직접 적기 (mm)</option></select><input id="lbHIn" inputmode="numeric" placeholder="mm" style="width:80px"><button class="btn sm" id="lbHgt"${LSEL.size?'':' disabled'}>에 맞추기</button></label>
  </div>`:''}`;
 }
 
@@ -637,7 +637,7 @@ document.addEventListener('click',e=>{
  if(t.id==='lbToggle'){LEDIT=!LEDIT;LSEL=new Set();route();return}
  if(t.id==='lbAll'){const ids=[...document.querySelectorAll('table.lg tr[data-open]')].map(r=>r.dataset.open);const all=ids.every(i=>LSEL.has(i));ids.forEach(i=>all?LSEL.delete(i):LSEL.add(i));const y=scrollY;route();scrollTo(0,y);return}
  if(t.id==='lbHgt'){const ids=[...LSEL].filter(i=>{const b=book(i);return b&&ZONE(b.genre)!=='만화'});if(!ids.length){toast('만화는 원래 모두 같은 높이예요');return}
-  let H=parseInt(($('#lbHIn')||{}).value,10);if(!(H>=100&&H<=420))H=Math.round(Math.max(...ids.map(i=>bookWH(book(i)).h/KMM())));
+  const ref=($('#lbHRef')||{}).value;let H=0;if(ref&&ref!=='__mm'&&book(ref)){SH.delete(ref);H=Math.round(bookWH(book(ref)).h/KMM())}else H=parseInt(($('#lbHIn')||{}).value,10);if(!(H>=100&&H<=420)){toast('높이(mm)를 100~420 사이로 적어 주세요');return}
   ids.forEach(i=>{const b=book(i);const a=String(b.size||'').split('*').map(Number);b.size=`${a[0]>0?a[0]:Math.round(H*.68)}*${H}${a[2]>0?'*'+a[2]:''}`;b.sizeSrc='manual';put('books',b)});
   toast(`${ids.length}권을 ${H}mm 높이로 맞췄어요`);const y=scrollY;route();scrollTo(0,y);return}
  if(t.id==='lbOwn'||t.id==='lbGen'||t.id==='lbTag'){const ids=[...LSEL];if(!ids.length)return;let msg='';
