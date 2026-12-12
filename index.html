@@ -32,6 +32,8 @@ button{cursor:pointer}
 .qbadge{font-size:14px;color:#fff;background:var(--red);border-radius:999px;padding:4px 10px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:861px) and (max-width:1240px){.signimg{width:190px!important}.sign .sb{width:30px!important;right:34px!important}.tabs a{padding:9px 12px 11px!important}}
+@media(min-width:861px) and (max-width:1020px){.signimg{width:160px!important}.sign .sb{width:26px!important;right:29px!important}.tabs a{padding:9px 8px 11px!important;gap:4px!important}.tabs a .ti{display:none}.topin{column-gap:8px!important}}
 </style>
 </head>
 <body>
@@ -105,8 +107,9 @@ main{max-width:1280px;margin:auto;padding:4px max(4vw,16px) 70px}
 .top{padding:10px max(4vw,16px) 0;border-bottom:2px solid #D8C3A0;background:light-dark(#EFE3C9,#2A221B)}
 .top::after{display:none}
 .topin{max-width:calc(1280px - 2 * max(4vw,16px));align-items:flex-end;gap:0}
-.sign{margin:0 0 8px}.signimg{width:178px}.sign .sb{width:28px;right:32px}
-.tabs{margin:0 0 -2px 36px;background:none;border:0;box-shadow:none;padding:0;gap:6px;justify-content:flex-start;border-radius:0;overflow:visible}
+.sign{margin:0 0 8px;justify-self:start}.signimg{width:240px}.sign .sb{width:38px;right:43px}
+.topin{display:grid!important;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);column-gap:16px}.tright{justify-self:end;align-self:center}
+.tabs{margin:0 0 -2px;background:none;border:0;box-shadow:none;padding:0;gap:6px;justify-content:flex-start;border-radius:0;overflow:visible}
 .tabs a{display:flex;align-items:center;gap:8px;padding:9px 20px 11px;border:2px solid transparent;border-bottom:0;border-radius:14px 14px 0 0;font-size:17px;min-width:0;color:var(--soft);transition:background .15s}
 .tabs a .ti{width:28px;height:28px}
 .tabs a:hover{background:light-dark(#fffaf0aa,#ffffff10);color:var(--ink)}
@@ -915,7 +918,7 @@ const sampleNote=()=>'';
 
 // ---------- 서가 (2안) ----------
 function spineHTML(b){
- const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let w=zn==='그림책'?cl(26+pg*.1,30,54):zn==='만화'?cl(16+pg*.09,20,44):cl(12+pg*.075,18,64),h=GH[b.genre]||200;const isPic=zn==='그림책'&&!!b.cover&&!(b.spine&&zn!=='만화');const isSp=!!b.spine&&zn!=='만화';if(isSp&&+b.spineR>0)w=zn==='그림책'?cl(h*b.spineR*.6,16*BK(),60*BK()):cl(h*b.spineR,16*BK(),90*BK());else w=Math.round(w*BK());
+ const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let w=zn==='그림책'?cl(26+pg*.1,30,54):zn==='만화'?cl(16+pg*.09,20,44):cl(12+pg*.075,18,64),h=GH[b.genre]||200;const isPic=zn==='그림책'&&!!b.cover&&!(b.spine&&zn!=='만화');const isSp=!!b.spine&&zn!=='만화';if(isSp&&+b.spineR>0)w=cl(h*b.spineR,16*BK(),90*BK());else w=Math.round(w*BK());
  const rn=rereadTotal(b.id);const rr=rn>0?`<span class="rr" title="다시 읽은 횟수 ${rn}번">${rn>99?'99+':rn}</span>`:'';const rrH=rn>0?18:0;
  const dsv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const inLab=!!(dsv.vol&&ZONE(b.genre)==='일반 책'&&b.genre);const vol=dsv.vol&&!inLab?`<span class="vol">${esc(dsv.vol)}</span>`:'';const volH=dsv.vol&&!inLab?20:0;
  const gl='';const gcode=gl?(GC[b.genre]||''):'';
