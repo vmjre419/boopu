@@ -640,6 +640,7 @@ html[data-shelf=picture] .shelf.guest{background-color:#EEF1E2!important;border-
 html[data-shelf=picture] .gcase .rail{background:linear-gradient(#C3CB9E,#A9B385)!important;box-shadow:inset 0 2px 0 #DDE3C2,inset 0 -3px 0 #8C9668,0 0 0 2px #6E7A4E!important}
 .rowbrk{flex-basis:100%;height:0}
 .spine.picsp .stt{display:inline-block!important;background:#fffdf8e6;color:#3E2C1E;text-shadow:none;padding:6px 1px;border-radius:3px;box-shadow:0 1px 2px #0003;max-height:calc(100% - 4px)}
+.spine.realsp::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#00000030,#ffffff1a 30%,#0000 60%,#00000028);pointer-events:none}.spine.realsp{box-shadow:inset 0 0 0 1px #0002}
 .spine.picsp::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000003a,#ffffff22 30%,#0000 55%,#00000030);pointer-events:none}
 .ozone{flex:1 1 100%!important}
 .zseg{display:flex;flex-wrap:wrap;gap:6px}
@@ -851,6 +852,7 @@ function qBadge(){const el=document.getElementById('qb');if(el){el.hidden=!S.que
 async function remote(body){if(!api())return null;if(body.action==='upload'){try{return await send_(body)}catch(e){toast('사진을 올리지 못했어요: '+e.message);return null}}
  S.queue.push(body);save();qBadge();await flushQ();if(S.queue.includes(body))toast('지금은 시트에 저장하지 못했어요. 연결되면 다시 보낼게요');return {ok:true}}
 setInterval(flushQ,30000);window.addEventListener('online',flushQ);
+async function fetchSpines(bs){bs=bs.filter(b=>b&&b.isbn);if(!api()||!bs.length)return 0;try{const r=await fetch(api()+'?action=spine&isbns='+encodeURIComponent(bs.map(b=>b.isbn).join(','))+KEYQ());const d=await r.json();let n=0;bs.forEach(b=>{const u=(d.spines||{})[String(b.isbn).replace(/[^0-9Xx]/g,'')];if(u&&u!==b.spine){const cur=S.books.find(x=>x.id===b.id);if(cur){cur.spine=u;put('books',cur);n++}}});return n}catch(e){return 0}}
 function put(kind,item){const arr=S[kind];const i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.push(item);save();remote({action:'put',kind,item})}
 function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);save();remote({action:'del',kind,id})}
 function putBoard(){save();remote({action:'put',kind:'board',item:Object.assign({id:'main'},S.board)})}
@@ -908,7 +910,7 @@ const sampleNote=()=>'';
 
 // ---------- 서가 (2안) ----------
 function spineHTML(b){
- const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let w=zn==='그림책'?cl(12+pg*.13,14,48):zn==='만화'?cl(16+pg*.09,20,44):cl(12+pg*.075,18,64),h=GH[b.genre]||200;const isPic=zn==='그림책'&&!!b.cover;
+ const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let w=zn==='그림책'?cl(12+pg*.13,14,48):zn==='만화'?cl(16+pg*.09,20,44):cl(12+pg*.075,18,64),h=GH[b.genre]||200;const isPic=zn==='그림책'&&!!b.cover&&!b.spine;const isSp=!!b.spine;
  const rn=rereadTotal(b.id);const rr=rn>0?`<span class="rr" title="다시 읽은 횟수 ${rn}번">${rn>99?'99+':rn}</span>`:'';const rrH=rn>0?18:0;
  const dsv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const inLab=!!(dsv.vol&&ZONE(b.genre)==='일반 책'&&b.genre);const vol=dsv.vol&&!inLab?`<span class="vol">${esc(dsv.vol)}</span>`:'';const volH=dsv.vol&&!inLab?20:0;
  const gl='';const gcode=gl?(GC[b.genre]||''):'';
@@ -918,7 +920,7 @@ function spineHTML(b){
  for(cols=1;cols<=(thin?1:3);cols++){const avail=h-12-rrH-18-volH-labH-6;fs=Math.min(fsMax,Math.floor(avail/(Math.ceil(len/cols)*1.08+.2)));if(fs>=12||cols===3)break}
  cols=Math.min(cols,thin?1:3);fs=Math.max(thin?8:10,fs);if(cols>1){w=Math.max(w,Math.ceil(cols*fs*1.22+8));labH=lab(w)}
  const pb=18+volH+labH+(inLab?16:0);
- return `<div class="slot"><button draggable="true" class="spine${b.cover?(isPic?' img picsp':' img'):''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${b.cover?(isPic?`url(&quot;${esc(b.cover)}&quot;) 0% 50%/auto 100% no-repeat, `:`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `):''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px"><span class="stt">${esc(t)}</span>${vol}${gl?`<span class="cnl" style="bottom:14px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>{x=x.trim();return x.length===4?esc(x.slice(0,2))+'<br>'+esc(x.slice(2)):esc(x)}).join('<br>')}${inLab?`<b class="cvol">${esc(dsv.vol)}</b>`:''}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
+ return `<div class="slot"><button draggable="true" class="spine${isSp?' img realsp':b.cover?(isPic?' img picsp':' img'):''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${isSp?`url(&quot;${esc(b.spine)}&quot;) center/100% 100% no-repeat, `:b.cover?(isPic?`url(&quot;${esc(b.cover)}&quot;) 0% 50%/auto 100% no-repeat, `:`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `):''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px"><span class="stt">${esc(t)}</span>${vol}${gl?`<span class="cnl" style="bottom:14px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>{x=x.trim();return x.length===4?esc(x.slice(0,2))+'<br>'+esc(x.slice(2)):esc(x)}).join('<br>')}${inLab?`<b class="cvol">${esc(dsv.vol)}</b>`:''}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
 }
 function vShelf(){
  const list=S.books.filter(match);
@@ -1047,6 +1049,7 @@ function vSettings(){
   <div class="regen"><p>자동으로 분류된 책을 태그·분야·제목을 보고 <b>다시 분류</b>해요. 직접 고치거나 끌어서 옮긴 책은 그대로 둬요.</p><button class="btn ghost sm" id="reAuto">보푸에게 다시 분류 맡기기</button></div>
   <div class="regen"><p>태그가 없는 책에 제목을 보고 <b>주제 태그</b>(교육 › 독서, 교육 › 사회정서학습, AI …)를 붙여요. 같은 주제끼리 서가에 나란히 꽂혀요.</p><button class="btn ghost sm" id="reTopic">주제 태그 자동으로 붙이기</button></div>
   <div class="regen"><p>교보문고에서 들여온 책의 <b>쪽수·표지</b>를 다시 가져와 바로잡아요. 책이 많으면 몇 분 걸려요.</p><button class="btn ghost sm" id="rePages"${api()?'':' disabled title="시트 연결이 필요해요"'}>쪽수 다시 가져오기</button></div>
+  <div class="regen"><p>알라딘에서 <b>진짜 책등 사진</b>을 찾아 서가에 꽂아요. 책등 사진이 없는 책은 지금 모습 그대로예요.</p><button class="btn ghost sm" id="reSpine"${api()?'':' disabled title="시트 연결이 필요해요"'}>책등 가져오기</button></div>
   <div class="gtr add"><span class="gcode"></span><input id="gNew" placeholder="새 장르 (예: 에세이)" aria-label="새 장르"><select id="gZone" aria-label="구역">${ZONES.map(z=>`<option>${z}</option>`).join('')}</select><button class="btn ghost sm" id="gAdd">더하기</button></div></div></section>
  </div>`;
 }
@@ -1252,6 +1255,7 @@ function drawReg(){
   if(dupOf(it)){if(!quiet)toast(`『${it.title}』은(는) 이미 서가에 있어요`);return false}
   const sv=serOf(it.title);
   put('books',{id:uid('b'),title:it.title,author:it.author||'',publisher:it.publisher||'',pages:it.pages||'',isbn:it.isbn||'',cover:it.cover||'',cat:it.cat||'',tags:normTags(R.tags)||autoTopic(it).join(','),genre:AUTO?zoneGenre({...it,tags:normTags(R.tags)}):genre,autoG:AUTO,owner:R.owner,status:R.to==='guest'?'빌려온 책':'소장',from:'',due:'',color:'',series:sv.series,vol:sv.vol,seriesTotal:'',added:today()});
+  {const nb=S.books[S.books.length-1];if(nb&&nb.isbn)fetchSpines([nb]).then(n=>{if(n&&(!location.hash||location.hash==='#shelf'))route()})}
   R.done.add(it.isbn||it.title);
   if(!quiet)toast(R.to==='guest'?`『${it.title}』 ${GUEST}에 꽂았어요`:`『${it.title}』 서가에 꽂았어요`);return true};
  dlg.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{const i=+x.dataset.zoom;const it=R.res[i];const have=(R.to==='shelf'||R.to==='guest')&&(dupOf(it)||R.done.has(it.isbn||it.title));
@@ -1341,6 +1345,9 @@ document.addEventListener('click',e=>{
  if(t.id==='rePages'){if(!api())return;const bs=S.books.filter(b=>b.isbn);if(!bs.length){toast('ISBN이 있는 책이 없어요');return}t.disabled=true;let n=0,ch=0;
   (async()=>{for(const b of bs){n++;t.textContent=`가져오는 중… ${n}/${bs.length}`;try{const r=await fetch(api()+'?action=kyobo&page=1&q='+encodeURIComponent(b.isbn)+KEYQ());const d=await r.json();const it=(d.items||[]).find(x=>x.isbn===b.isbn);if(it){let c=false;if(it.pages&&String(it.pages)!==String(b.pages)){b.pages=it.pages;c=true}if(it.cover&&!b.cover){b.cover=it.cover;c=true}if(c){ch++;put('books',b)}}}catch(e){}}
   t.disabled=false;t.textContent='쪽수 다시 가져오기';toast(`${bs.length}권을 확인해서 ${ch}권을 고쳤어요`);route()})();return}
+ if(t.id==='reSpine'){if(!api())return;const bs=S.books.filter(b=>b.isbn);if(!bs.length){toast('ISBN이 있는 책이 없어요');return}t.disabled=true;
+  (async()=>{let ch=0;for(let i=0;i<bs.length;i+=8){const part=bs.slice(i,i+8);t.textContent=`찾는 중… ${Math.min(i+8,bs.length)}/${bs.length}`;ch+=await fetchSpines(part)}
+  t.disabled=false;t.textContent='책등 가져오기';toast(ch?`${bs.length}권 중 ${ch}권의 책등을 찾았어요`:'알라딘에 책등 사진이 있는 책이 없었어요');route()})();return}
  if(t.id==='reTopic'){let n=0;S.books.forEach(b=>{if(tagsOf(b).length)return;const tp=autoTopic(b);if(tp.length){b.tags=tp.join(',');n++;put('books',b)}});toast(n?`${n}권에 주제 태그를 붙였어요`:'붙일 책이 없어요');route();return}
  if(t.id==='reAuto'){let n=0;S.books.forEach(b=>{if(b.autoG===false||ZONE(b.genre)!=='일반 책')return;const g=autoGenre(b);if(ZONE(g)!=='일반 책'&&!b.cat)return;if(g&&g!==b.genre){b.genre=g;n++;put('books',b)}});toast(n?`${n}권을 다시 분류했어요`:'바꿀 책이 없어요');route();return}
  if(t.id==='gAdd'){const n=($('#gNew').value||'').trim();if(!n)return;if(GENRES.includes(n)){toast('이미 있는 장르예요');return}S.board.genres=[...GL(),{name:n,zone:$('#gZone').value,pre:n[0]}];putBoard();syncG();toast(`'${n}' 장르를 더했어요`);route()}
