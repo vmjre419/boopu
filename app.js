@@ -159,17 +159,21 @@ const sampleNote=()=>'';
 // 책 크기(mm): 알라딘·교보에서 받은 '가로*세로*두께'. 있으면 실제 크기 비율로 꽂아요.
 const SH=new Map(); // 시리즈는 키를 맞춰요
 function sizeMM(b){const a=String(b.size||'').split('*').map(Number);return a[1]>=100?a:[0,0,0]}
-function baseH(b){if(ZONE(b.genre)==='만화')return Math.round(GH0['만화']*BK());const a=sizeMM(b);return a[1]?Math.round(Math.max(110,Math.min(330,a[1]))*1.2*BK()):(GH[b.genre]||200)}
-// 책 한 권의 폭·높이. 높이는 실제 크기(없으면 기본), 폭은 실제 두께나 쪽수. 만화는 다 비슷하니 크기 정보 없이 넉넉하게.
-// 알라딘 책등 사진은 높이를 바꾸지 않고, 사진 비율에 맞춰 폭만 조금 조정해요(너무 차이 나면 살짝 잘라 맞춤)
-function bookWH(b){const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));
+function baseH(b){return bookWH(b).h}
+// 책 한 권의 폭·높이 — 책마다 자기 크기대로. 높이와 두께를 같은 비율(1mm = K px)로 그려서 책등 사진이 찌그러지지 않아요.
+// 높이: ① 실제 크기(mm) ② 알라딘 책등 사진 비율 × 두께 ③ 기본(일반 225mm, 그림책 260mm). 두께: 실제 두께 → 없으면 쪽수로 짐작. 만화는 모두 같은 크기.
+const KMM=()=>1.4*BK();
+function bookWH(b){const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,v));
  if(zn==='만화'){return {w:Math.round(cl(22+pg*.1,28,52)*BK()),h:Math.round(GH0['만화']*BK()),exact:false}}
- let w=zn==='그림책'?cl(4+pg*.08,10,24):cl(12+pg*.075,18,64),h=baseH(b);w=Math.round(w*BK()*1.3);
- const d=sizeMM(b)[2];if(d>0)w=Math.round(Math.max(16,d*2)*BK());
- if(zn==='그림책')w=Math.max(w,Math.round(24*BK())); // 얇은 그림책도 책등 글씨가 읽히게 조금 과장
- const sh=SH.get(b.id);if(sh)h=sh;
- let exact=false;const R=+b.spineR;if(b.spine&&R>0){const ww=h*R;const lo=w*.7,hi=w*1.5;if(ww>=lo&&ww<=hi){w=Math.round(ww);exact=true}else w=Math.round(Math.min(hi,Math.max(lo,ww)))}
- return {w:Math.max(Math.round(10*BK()),w),h,exact}}
+ const K=KMM(),sz=sizeMM(b),R=+b.spineR,hasSp=!!b.spine&&R>0;
+ const tmm=sz[2]>0?sz[2]:(zn==='그림책'?pg*.1+3:pg*.055+2);
+ let hmm=sz[1]||(hasSp?tmm/R:(zn==='그림책'?260:225));hmm=cl(hmm,150,330);
+ let h=Math.round(hmm*K);const sh=SH.get(b.id);if(sh)h=sh;
+ let w=hasSp&&!sz[2]?h*R:tmm*K;
+ const wmin=Math.round((zn==='그림책'?24:16)*BK());let exact=hasSp;
+ if(w<wmin){w=wmin;exact=false}
+ if(hasSp&&Math.abs(w-h*R)>2)exact=false;
+ return {w:Math.round(w),h,exact}}
 function bookH(b){return bookWH(b).h}
 function spineHTML(b){
  const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let {w,h,exact}=bookWH(b);const isPic=zn==='그림책'&&!!b.cover&&!(b.spine&&zn!=='만화');const isSp=!!b.spine&&zn!=='만화';

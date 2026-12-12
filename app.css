@@ -794,3 +794,17 @@ html[data-shelf=attic] .shelf.guest{background-color:#E6EBDA!important}
 /* 표지 모음: 큰 글자에서 1.3배 */
 html.big .covers{grid-template-columns:repeat(auto-fill,minmax(169px,1fr));gap:24px}
 html.big .cv b{font-size:17px}
+
+/* 설정: 칸이 한쪽만 길어지지 않게 두 단으로 흘려 담기 */
+@media(min-width:900px){
+.set2{display:block!important;columns:2 440px;column-gap:20px}
+.set2>.scol{display:contents}
+.set2 .sc{break-inside:avoid;display:block;margin:0 0 18px!important}
+}
+/* 책 정리 도우미: 2×2 카드 */
+.sc:has(#reAuto){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc:has(#reAuto)>h3,.sc:has(#reAuto)>.sd{grid-column:1/-1;margin-bottom:0}
+.sc:has(#reAuto) .regen{margin:0;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px}
+.sc:has(#reAuto) .regen p{flex:none;font-size:13.5px}
+.sc:has(#reAuto) .regen .btn{align-self:flex-end}
+@media(max-width:560px){.sc:has(#reAuto){grid-template-columns:1fr}}
