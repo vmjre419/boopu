@@ -856,7 +856,7 @@ function qBadge(){const el=document.getElementById('qb');if(el){el.hidden=!S.que
 async function remote(body){if(!api())return null;if(body.action==='upload'){try{return await send_(body)}catch(e){toast('사진을 올리지 못했어요: '+e.message);return null}}
  S.queue.push(body);save();qBadge();await flushQ();if(S.queue.includes(body))toast('지금은 시트에 저장하지 못했어요. 연결되면 다시 보낼게요');return {ok:true}}
 setInterval(flushQ,30000);window.addEventListener('online',flushQ);
-async function fetchSpines(bs){bs=bs.filter(b=>b&&b.isbn);if(!api()||!bs.length)return 0;try{const r=await fetch(api()+'?action=spine&isbns='+encodeURIComponent(bs.map(b=>b.isbn).join(','))+KEYQ());const d=await r.json();let n=0;bs.forEach(b=>{const u=(d.spines||{})[String(b.isbn).replace(/[^0-9Xx]/g,'')];if(u&&u!==b.spine){const cur=S.books.find(x=>x.id===b.id);if(cur){cur.spine=u;put('books',cur);n++}}});return n}catch(e){return 0}}
+async function fetchSpines(bs){bs=bs.filter(b=>b&&b.isbn);if(!api()||!bs.length)return 0;try{const r=await fetch(api()+'?action=spine&isbns='+encodeURIComponent(bs.map(b=>b.isbn).join(','))+KEYQ());const d=await r.json();let n=0;bs.forEach(b=>{const u=(d.spines||{})[String(b.isbn).replace(/[^0-9Xx]/g,'')];if(u&&u!==b.spine){const cur=S.books.find(x=>x.id===b.id);if(cur){cur.spine=u;cur.spineR='';SPR_TRY.delete(cur.id);put('books',cur);n++}}});return n}catch(e){return 0}}
 function put(kind,item){const arr=S[kind];const i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.push(item);save();remote({action:'put',kind,item})}
 function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);save();remote({action:'del',kind,id})}
 function putBoard(){save();remote({action:'put',kind:'board',item:Object.assign({id:'main'},S.board)})}
@@ -914,7 +914,7 @@ const sampleNote=()=>'';
 
 // ---------- 서가 (2안) ----------
 function spineHTML(b){
- const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let w=zn==='그림책'?cl(26+pg*.1,30,54):zn==='만화'?cl(16+pg*.09,20,44):cl(12+pg*.075,18,64),h=GH[b.genre]||200;const isPic=zn==='그림책'&&!!b.cover&&!b.spine;const isSp=!!b.spine;
+ const c=colorOf(b);const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==='만화'?190:250);const cl=(v,a,c)=>Math.max(a,Math.min(c,Math.round(v)));let w=zn==='그림책'?cl(26+pg*.1,30,54):zn==='만화'?cl(16+pg*.09,20,44):cl(12+pg*.075,18,64),h=GH[b.genre]||200;const isPic=zn==='그림책'&&!!b.cover&&!b.spine;const isSp=!!b.spine;if(isSp&&+b.spineR>0)w=cl(h*b.spineR,16,90);
  const rn=rereadTotal(b.id);const rr=rn>0?`<span class="rr" title="다시 읽은 횟수 ${rn}번">${rn>99?'99+':rn}</span>`:'';const rrH=rn>0?18:0;
  const dsv=b.series?{series:b.series,vol:b.vol}:serOf(b.title);const inLab=!!(dsv.vol&&ZONE(b.genre)==='일반 책'&&b.genre);const vol=dsv.vol&&!inLab?`<span class="vol">${esc(dsv.vol)}</span>`:'';const volH=dsv.vol&&!inLab?20:0;
  const gl='';const gcode=gl?(GC[b.genre]||''):'';
@@ -922,7 +922,7 @@ function spineHTML(b){
  const lab=lw=>{if(!gl)return 0;const per=Math.max(1,Math.floor((lw-6)/10.5));return (gl.split(/[·\/,]/).reduce((n,x)=>n+Math.ceil(x.trim().length/per),0)+(gcode?Math.ceil(3/Math.max(1,Math.floor((lw-6)/7))):0))*12+6};
  const fsMax=Math.min(17,Math.max(9,Math.floor(w*.62)));const thin=w<26;let fs=fsMax,cols=1,labH=lab(w);
  for(cols=1;cols<=(thin?1:3);cols++){const avail=h-12-rrH-18-volH-labH-6;fs=Math.min(fsMax,Math.floor(avail/(Math.ceil(len/cols)*1.08+.2)));if(fs>=12||cols===3)break}
- cols=Math.min(cols,thin?1:3);fs=Math.max(thin?8:10,fs);if(cols>1){w=Math.max(w,Math.ceil(cols*fs*1.22+8));labH=lab(w)}
+ cols=Math.min(cols,thin?1:3);fs=Math.max(thin?8:10,fs);if(cols>1&&!isSp){w=Math.max(w,Math.ceil(cols*fs*1.22+8));labH=lab(w)}
  const pb=18+volH+labH+(inLab?16:0);
  return `<div class="slot"><button draggable="true" class="spine${isSp?' img realsp':b.cover?(isPic?' img picsp':' img'):''}${isGuest(b)?' guest':''}" data-open="${b.id}" title="${esc(b.title)} · ${isGuest(b)?'빌린 곳 '+esc(b.from||'')+(b.due?' · 반납 '+esc(b.due):''):'책방지기 '+esc(person(b.owner).name)}" style="width:${w}px;height:${h}px;background:${isSp?`url(&quot;${esc(b.spine)}&quot;) center/100% 100% no-repeat, `:b.cover?(isPic?`url(&quot;${esc(b.cover)}&quot;) 0% 50%/auto 100% no-repeat, `:`url(&quot;${esc(b.cover)}&quot;) center/cover no-repeat, `):''}${c};color:${txtOn(c)};font-size:${fs}px;padding-top:${12+rrH}px;padding-bottom:${pb}px"><span class="stt">${esc(t)}</span>${vol}${gl?`<span class="cnl" style="bottom:14px">${gcode?`<i>${esc(gcode)}</i>`:''}${gl.split(/[·\/,]/).map(x=>{x=x.trim();return x.length===4?esc(x.slice(0,2))+'<br>'+esc(x.slice(2)):esc(x)}).join('<br>')}${inLab?`<b class="cvol">${esc(dsv.vol)}</b>`:''}</span>`:''}<span class="band" style="background:${person(b.owner).color}"></span>${rr}</button></div>`;
 }
@@ -1129,7 +1129,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKe
 
 const viewSw=cur=>`<div class="vsw" role="tablist" aria-label="서가 보기">${[['spine','책등','shelf'],['cover','표지','shelf'],['drawer','목록함','drawer'],['ledger','원부','ledger']].map(([k,l,h])=>`<button type="button" role="tab" data-vsw="${k}" data-h="${h}" aria-selected="${cur===k}">${l}</button>`).join('')}</div>`;
 const views={shelf:vShelf,board:vBoard,drawer:vDrawer,ledger:vLedger,wish:vWish,exchange:vExchange,settings:vSettings};
-function route(){syncG();fixNos();const v=(location.hash||'#shelf').slice(1);const isEx=v.startsWith('ex-');const k=isEx?'exchange':(views[v]?v:'shelf');document.querySelectorAll('#tabs a, .gearb').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+({drawer:'shelf',ledger:'shelf',board:'shelf'}[k]||k)?'page':'false'));$('#view').innerHTML=isEx?vExDetail(v.slice(3)):views[k]();{const vh=$('#view .vhead');if(vh&&!vh.querySelector('.vhpeek')){const pi={wish:3,board:9,settings:8,drawer:17,ledger:15,exchange:12}[k];if(pi!==undefined){vh.insertAdjacentHTML('beforeend',`<img class="vhpeek" src="${DECO.pop[pi]}" alt="" aria-hidden="true">`)}}}}
+const SPR_TRY=new Set();let sprT=0;
+function measureSpines(){S.books.filter(b=>b.spine&&!(+b.spineR>0)&&!SPR_TRY.has(b.id)).forEach(b=>{SPR_TRY.add(b.id);const im=new Image();im.onload=()=>{if(!im.naturalHeight)return;const cur=S.books.find(x=>x.id===b.id);if(!cur)return;cur.spineR=+(im.naturalWidth/im.naturalHeight).toFixed(4);put('books',cur);clearTimeout(sprT);sprT=setTimeout(()=>{if(!location.hash||location.hash==='#shelf')route()},400)};im.src=b.spine})}
+function route(){syncG();fixNos();const v=(location.hash||'#shelf').slice(1);const isEx=v.startsWith('ex-');const k=isEx?'exchange':(views[v]?v:'shelf');document.querySelectorAll('#tabs a, .gearb').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+({drawer:'shelf',ledger:'shelf',board:'shelf'}[k]||k)?'page':'false'));$('#view').innerHTML=isEx?vExDetail(v.slice(3)):views[k]();{const vh=$('#view .vhead');if(vh&&!vh.querySelector('.vhpeek')){const pi={wish:3,board:9,settings:8,drawer:17,ledger:15,exchange:12}[k];if(pi!==undefined){vh.insertAdjacentHTML('beforeend',`<img class="vhpeek" src="${DECO.pop[pi]}" alt="" aria-hidden="true">`)}}}if(k==='shelf')setTimeout(measureSpines,50)}
 function bofuSay(){
  if(S.settings.popup===false||ov.classList.contains('on'))return;
  const el=$('#say');const qs=S.quotes.filter(q=>book(q.bookId));
