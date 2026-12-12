@@ -49,6 +49,28 @@ main{max-width:none!important;padding-left:20px!important;padding-right:20px!imp
 .toolbox:has(.tb2) .sortw{order:3;margin-left:auto}}
 @media(min-width:900px) and (max-width:1599px){.toolbox:has(.tb2) .search{max-width:none}.toolbox:has(.tb2) .sortw{order:2}.toolbox:has(.tb2) .tb2{order:3;flex-basis:100%}}
 .opts3>.osel:not(.otag):not(.ozone){flex:1 1 200px;max-width:300px}.opts3>.ozone{flex:0 0 auto!important}.opts3 .zseg{flex-wrap:nowrap}
+.stage .bofu-l{display:none!important}
+.pocket{height:160px!important}.pocket .env{clip-path:none!important;background:url(assets/deco/libcard.webp) center/100% 100% no-repeat!important}
+.pocket .pk{padding:0!important;container-type:inline-size}.pocket .pkst{display:none!important}
+.pocket .pk .lno{position:absolute;left:33%;top:51%;margin:0;font:700 9cqw/1 'Gowun Batang',serif;color:#8B2E2E;letter-spacing:.5px;white-space:nowrap}
+.pocket .pk .lbt{position:absolute;left:26%;right:30%;top:68%;font:700 5.6cqw/1.25 'Gowun Batang',serif;color:#3E2C1E;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 대출카드 표: 독서대출증 색(올리브·밤색·크림) */
+.lc-t{border-bottom:2px solid #6F8A5A!important;color:#8B2E2E!important}
+.lc-t span{color:#6F8A5A!important;font-weight:700}
+.lc-h>div:last-child{container-type:inline-size}
+.meta{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)!important;border:1.5px solid #CDBA8E!important;border-top:3px double #6F8A5A!important;border-radius:6px;overflow:hidden;background:#FFFDF6}
+.meta dt,.meta dd{border-right:1px dashed #DCCBA4!important;border-bottom:1px dashed #DCCBA4!important;min-height:44px}
+.meta dt{background:#EFF0DE!important;color:#556B3E!important;font:700 14px 'Gowun Batang',serif!important;letter-spacing:.5px}
+.meta dd{background:#FFFDF6!important;color:#3E2C1E!important}
+.meta dd:nth-of-type(3){color:#8B2E2E!important;font-family:'Gowun Batang',serif}
+.meta .tagdt{grid-column:1!important}.meta .tagdd{grid-column:2/-1!important}
+@container (max-width:440px){.meta{grid-template-columns:auto minmax(0,1fr)!important}.meta .tagdd{grid-column:2!important}}
+.meta .tpick .tg,.meta .tagdd .chip{writing-mode:horizontal-tb}
+.lcard{container-type:inline-size}.meta .tagdd button,.meta .tagdd .chip{white-space:nowrap;word-break:keep-all}
+@container (max-width:520px){.lc-h{flex-wrap:wrap}.lc-h>div:last-child{flex:1 1 100%!important}.lc-t{font-size:19px!important;flex-wrap:wrap;gap:2px 10px}.lc-t span{font-size:13px!important}}
+.lctabs{border-bottom:2px solid #6F8A5A!important}
+.lctabs button[aria-selected=true]{border-color:#6F8A5A!important;color:#4E6B3A!important;background:#FFFDF6!important}
+.lctabs button[aria-selected=true] b{background:#8B2E2E!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -875,7 +897,7 @@ function qBadge(){const el=document.getElementById('qb');if(el){el.hidden=!S.que
 async function remote(body){if(!api())return null;if(body.action==='upload'){try{return await send_(body)}catch(e){toast('사진을 올리지 못했어요: '+e.message);return null}}
  S.queue.push(body);save();qBadge();await flushQ();if(S.queue.includes(body))toast('지금은 시트에 저장하지 못했어요. 연결되면 다시 보낼게요');return {ok:true}}
 setInterval(flushQ,30000);window.addEventListener('online',flushQ);
-async function fetchSpines(bs){bs=bs.filter(b=>b&&b.isbn&&ZONE(b.genre)!=='만화');if(!api()||!bs.length)return 0;try{const r=await fetch(api()+'?action=spine&isbns='+encodeURIComponent(bs.map(b=>b.isbn).join(','))+KEYQ());const d=await r.json();let n=0;bs.forEach(b=>{const raw=(d.spines||{})[String(b.isbn).replace(/[^0-9Xx]/g,'')]||'';const [u,alt]=raw.split('|');if(u&&u!==b.spine){const cur=S.books.find(x=>x.id===b.id);if(cur){cur.spine=u;cur.spineAlt=alt||'';cur.spineR='';SPR_TRY.delete(cur.id);put('books',cur);n++}}});return n}catch(e){return 0}}
+async function fetchSpines(bs){bs=bs.filter(b=>b&&b.isbn);if(!api()||!bs.length)return 0;try{const r=await fetch(api()+'?action=spine&isbns='+encodeURIComponent(bs.map(b=>b.isbn).join(','))+KEYQ());const d=await r.json();let n=0;bs.forEach(b=>{const raw=(d.spines||{})[String(b.isbn).replace(/[^0-9Xx]/g,'')]||'';const [u,alt,pg]=raw.split('|');const cur=S.books.find(x=>x.id===b.id);if(!cur)return;let ch=false;if(u&&u!==cur.spine){cur.spine=u;cur.spineAlt=alt||'';cur.spineR='';SPR_TRY.delete(cur.id);ch=true}if(pg&&(String(pg)!==String(cur.pages)||cur.pagesSrc!=='aladin')){cur.pages=pg;cur.pagesSrc='aladin';ch=true}if(ch){put('books',cur);n++}});return n}catch(e){return 0}}
 function put(kind,item){const arr=S[kind];const i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.push(item);save();remote({action:'put',kind,item})}
 function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);save();remote({action:'del',kind,id})}
 function putBoard(){save();remote({action:'put',kind:'board',item:Object.assign({id:'main'},S.board)})}
@@ -1074,7 +1096,7 @@ function vSettings(){
   ${GL().map((g,i)=>`<div class="gtr"><input value="${esc(g.code||'')}" data-gc="${i}" maxlength="5" aria-label="분류번호" class="gcode" placeholder="—"><input value="${esc(g.name)}" data-gn="${i}" aria-label="장르 이름"><select data-gz="${i}" aria-label="구역">${ZONES.map(z=>`<option${z===g.zone?' selected':''}>${z}</option>`).join('')}</select><input value="${esc(g.pre||'')}" data-gp="${i}" maxlength="2" aria-label="번호 글자" class="gpre"><button class="gx" data-gdel="${i}" aria-label="${esc(g.name)} 빼기">×</button></div>`).join('')}
   <div class="regen"><p>자동으로 분류된 책을 태그·분야·제목을 보고 <b>다시 분류</b>해요. 직접 고치거나 끌어서 옮긴 책은 그대로 둬요.</p><button class="btn ghost sm" id="reAuto">보푸에게 다시 분류 맡기기</button></div>
   <div class="regen"><p>태그가 없는 책에 제목을 보고 <b>주제 태그</b>(교육 › 독서, 교육 › 사회정서학습, AI …)를 붙여요. 같은 주제끼리 서가에 나란히 꽂혀요.</p><button class="btn ghost sm" id="reTopic">주제 태그 자동으로 붙이기</button></div>
-  <div class="regen"><p>교보문고에서 들여온 책의 <b>쪽수·표지</b>를 다시 가져와 바로잡아요. 책이 많으면 몇 분 걸려요.</p><button class="btn ghost sm" id="rePages"${api()?'':' disabled title="시트 연결이 필요해요"'}>쪽수 다시 가져오기</button></div>
+  <div class="regen"><p>들여온 책의 <b>쪽수·표지</b>를 다시 가져와 바로잡아요. 쪽수는 알라딘 것을 먼저 써요. 책이 많으면 몇 분 걸려요.</p><button class="btn ghost sm" id="rePages"${api()?'':' disabled title="시트 연결이 필요해요"'}>쪽수 다시 가져오기</button></div>
   <div class="regen"><p>알라딘에서 <b>진짜 책등 사진</b>을 찾아 서가에 꽂아요(만화 제외). 책등 사진이 없는 책은 지금 모습 그대로예요.</p><button class="btn ghost sm" id="reSpine"${api()?'':' disabled title="시트 연결이 필요해요"'}>책등 가져오기</button></div>
   <div class="gtr add"><span class="gcode"></span><input id="gNew" placeholder="새 장르 (예: 에세이)" aria-label="새 장르"><select id="gZone" aria-label="구역">${ZONES.map(z=>`<option>${z}</option>`).join('')}</select><button class="btn ghost sm" id="gAdd">더하기</button></div></div></section>
  </div>`;
@@ -1150,7 +1172,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKe
 
 const viewSw=cur=>`<div class="vsw" role="tablist" aria-label="서가 보기">${[['spine','책등','shelf'],['cover','표지','shelf'],['drawer','목록함','drawer'],['ledger','원부','ledger']].map(([k,l,h])=>`<button type="button" role="tab" data-vsw="${k}" data-h="${h}" aria-selected="${cur===k}">${l}</button>`).join('')}</div>`;
 const views={shelf:vShelf,board:vBoard,drawer:vDrawer,ledger:vLedger,wish:vWish,exchange:vExchange,settings:vSettings};
-const SPR_TRY=new Set();let sprT=0;let UPG=false;function upgradeSpines(){if(UPG||!api())return;UPG=true;const bs=S.books.filter(b=>b.isbn&&/spineflip/.test(b.spine||'')&&ZONE(b.genre)!=='만화');(async()=>{let n=0;for(let i=0;i<bs.length;i+=8)n+=await fetchSpines(bs.slice(i,i+8));if(n&&(!location.hash||location.hash==='#shelf'))route()})()}
+const SPR_TRY=new Set();let sprT=0;let UPG=false;function upgradeSpines(){if(UPG||!api())return;UPG=true;let chk=[];try{chk=JSON.parse(localStorage.getItem('chaek-alchk')||'[]')}catch(e){}const bs=S.books.filter(b=>b.isbn&&(/spineflip/.test(b.spine||'')||(b.pagesSrc!=='aladin'&&!chk.includes(b.id))));(async()=>{let n=0;for(let i=0;i<bs.length;i+=8){n+=await fetchSpines(bs.slice(i,i+8));chk.push(...bs.slice(i,i+8).map(b=>b.id));try{localStorage.setItem('chaek-alchk',JSON.stringify(chk.slice(-2000)))}catch(e){}}if(n&&(!location.hash||location.hash==='#shelf'))route()})()}
 const COVR={};const COVT=new Set();
 function measureCovers(){S.books.filter(b=>b.cover&&ZONE(b.genre)==='그림책'&&!COVT.has(b.id)).forEach(b=>{COVT.add(b.id);const im=new Image();im.onload=()=>{if(!im.naturalHeight)return;COVR[b.id]=im.naturalWidth/im.naturalHeight;clearTimeout(sprT);sprT=setTimeout(()=>{if(!location.hash||location.hash==='#shelf')route()},300)};im.src=b.cover})}
 
@@ -1191,7 +1213,7 @@ function loanCard(id,play=true,fresh=''){if(id!==LCID){LT='rec';RFO=false;QFO=fa
  dlg.innerHTML=`<button class="x" id="xb" aria-label="닫기">×</button>
  <div class="stage ${play?'play':''}" id="stage">
   <div class="book"><div class="flip" id="flip"><div class="face front">${cover(b)}</div><div class="face back"><span>뒤표지 · ${esc(b.publisher||'')}</span></div></div></div>
-  <div class="pocket"><div class="env"></div><div class="pk"><small>책방살림 문고</small><b>${esc(callno(b))}</b><span class="pkl"></span><span class="pkst" aria-hidden="true"><img src="${DECO.st[hashN(b.id)%DECO.st.length]}" alt=""></span></div></div>
+  <div class="pocket"><div class="env"></div><div class="pk"><b class="lno">${esc(callno(b))}</b><span class="lbt">${esc(b.title)}</span><span class="pkst" aria-hidden="true"><img src="${DECO.st[hashN(b.id)%DECO.st.length]}" alt=""></span></div></div>
   <img class="bofu-l" src="${BOFU.cheer}" alt=""><div class="flipb"><button class="lbtn g" id="replay" style="background:var(--panel);color:var(--ink);border-color:var(--ink)">봉투에서 다시 꺼내기</button></div>
   <img class="lcpeek" src="${DECO.pop[hashN(b.id)%DECO.pop.length]}" alt="" aria-hidden="true"><div class="lcard">
    <p class="lc-t">책방살림 대출카드<span>No. ${callno(b)}</span></p>
@@ -1379,8 +1401,8 @@ document.addEventListener('click',e=>{
   toast(msg);const y=scrollY;route();scrollTo(0,y);return}
  if(t.dataset.shthm){S.settings.shelf=t.dataset.shthm;save();document.documentElement.dataset.shelf=t.dataset.shthm;toast('책장을 바꿨어요');route();return}
  if(t.id==='rePages'){if(!api())return;const bs=S.books.filter(b=>b.isbn);if(!bs.length){toast('ISBN이 있는 책이 없어요');return}t.disabled=true;let n=0,ch=0;
-  (async()=>{for(const b of bs){n++;t.textContent=`가져오는 중… ${n}/${bs.length}`;try{const r=await fetch(api()+'?action=kyobo&page=1&q='+encodeURIComponent(b.isbn)+KEYQ());const d=await r.json();const it=(d.items||[]).find(x=>x.isbn===b.isbn);if(it){let c=false;if(it.pages&&String(it.pages)!==String(b.pages)){b.pages=it.pages;c=true}if(it.cover&&!b.cover){b.cover=it.cover;c=true}if(c){ch++;put('books',b)}}}catch(e){}}
-  t.disabled=false;t.textContent='쪽수 다시 가져오기';toast(`${bs.length}권을 확인해서 ${ch}권을 고쳤어요`);route()})();return}
+  (async()=>{for(const b of bs){n++;t.textContent=`가져오는 중… ${n}/${bs.length}`;try{const r=await fetch(api()+'?action=kyobo&page=1&q='+encodeURIComponent(b.isbn)+KEYQ());const d=await r.json();const it=(d.items||[]).find(x=>x.isbn===b.isbn);if(it){let c=false;if(it.pages&&b.pagesSrc!=='aladin'&&String(it.pages)!==String(b.pages)){b.pages=it.pages;c=true}if(it.cover&&!b.cover){b.cover=it.cover;c=true}if(c){ch++;put('books',b)}}}catch(e){}}
+  t.textContent='알라딘 쪽수 확인 중…';for(let i=0;i<bs.length;i+=8)ch+=await fetchSpines(bs.slice(i,i+8));t.disabled=false;t.textContent='쪽수 다시 가져오기';toast(`${bs.length}권을 확인해서 ${ch}권을 고쳤어요`);route()})();return}
  if(d.fold!==undefined){const z=d.fold;FOLD.has(z)?FOLD.delete(z):FOLD.add(z);try{localStorage.setItem('chaek-fold',JSON.stringify([...FOLD]))}catch(e){}const c=t.closest('.case');if(c){const f=FOLD.has(z);c.classList.toggle('folded',f);t.setAttribute('aria-expanded',!f);t.textContent=f?'펼치기 ▾':'접기 ▴'}return}
  if(t.id==='reSpine'){if(!api())return;const bs=S.books.filter(b=>b.isbn&&ZONE(b.genre)!=='만화');if(!bs.length){toast('ISBN이 있는 책이 없어요');return}t.disabled=true;
   (async()=>{let ch=0;for(let i=0;i<bs.length;i+=8){const part=bs.slice(i,i+8);t.textContent=`찾는 중… ${Math.min(i+8,bs.length)}/${bs.length}`;ch+=await fetchSpines(part)}
