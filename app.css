@@ -785,3 +785,5 @@ html[data-shelf=attic] .shelf.guest{background-color:#E6EBDA!important}
 .foot{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:flex;align-items:center;gap:12px;color:var(--soft);font:18px 'Gowun Batang',serif}
 .foot img{width:70px}
 @media(max-width:700px){.wishg{grid-template-columns:1fr}.exi{grid-template-columns:auto 1fr}.exi>div:last-child{grid-column:1/-1}.form .fb{display:none}}
+
+.spine.realsp .band{height:5px!important}
