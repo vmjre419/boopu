@@ -22,7 +22,8 @@ let GENRES=[],GP={},GZ={},GC={};
 function syncG(){migG();GENRES=GL().map(g=>g.name);GP={};GZ={};GC={};GL().forEach(g=>{GP[g.name]=g.pre||String(g.name)[0];GZ[g.name]=g.zone;GC[g.name]=g.code||''})}
 const ZONE=g=>GZ[g]||(g==='그림책'||g==='만화'?g:'일반 책');
 const GH0={'일반 책':270,'그림책':312,'만화':232};
-const BK=()=>document.documentElement.classList.contains('big')?1.25:1;
+const SPZ=()=>{const v=+(S.settings&&S.settings.spz);return v>=.6&&v<=2?v:1};
+const BK=()=>(document.documentElement.classList.contains('big')?1.25:1)*SPZ();
 const GH=new Proxy({},{get:(_,g)=>Math.round((GH0[ZONE(g)]||200)*BK())});
 const isGuest=b=>b.status==='빌려온 책';
 const normT=t=>String(t||'').replace(/[\s·:,.!?'"()\[\]-]/g,'').toLowerCase();
@@ -172,8 +173,10 @@ function bookWH(b){const zn=ZONE(b.genre),pg=+b.pages||(zn==='그림책'?40:zn==
  let w=hasSp&&!sz[2]?h*R:tmm*K;
  const wmin=Math.round((zn==='그림책'?24:16)*BK());let exact=hasSp,sp=!!b.spine;
  // 그림책 책등 사진이 너무 얇으면(글씨가 안 읽힘) 사진 대신 표지 끝 + 큰 제목 글씨로 보여 줘요
- let pad=false;if(zn==='그림책'&&hasSp&&h*R<wmin*.85){sp=false;pad=true;exact=false;w=Math.max(wmin,tmm*K)}
- if(w<wmin){w=wmin;exact=false}
+ let pad=false;
+ // 그림책 진짜 책등은 사진 비율 그대로(얇으면 얇게) — 미지의 세계 서가처럼
+ if(zn==='그림책'&&hasSp){w=Math.max(Math.round(8*BK()),h*R);exact=true}
+ else if(w<wmin){w=wmin;exact=false}
  if(sp&&hasSp&&Math.abs(w-h*R)>2)exact=false;
  return {w:Math.round(w),h,exact,sp,pad}}
 function bookH(b){return bookWH(b).h}
@@ -308,7 +311,7 @@ function vSettings(){
   ${window.CHAEKBANG_API?'<p class="sd" style="margin:6px 0 0">✓ <b>config.js</b>에 주소가 적혀 있어서 어느 기기에서 열어도 자동으로 연결돼요. 칸은 비워 둬도 돼요.</p>':''}${api()?'<button class="btn ghost sm" id="apiLink" style="margin-top:8px">휴대폰·다른 컴퓨터용 연결 링크 복사 (열쇠 포함)</button>':''}${api()&&!S.settings.key?'<p class="sd" style="margin:6px 0 0;color:var(--red)">연결 열쇠가 없어요. 앱스 스크립트에서 setup을 한 번 실행하고, 실행 로그의 열쇠를 위 칸에 넣어 주세요.</p>':''}<p class="stat"><span class="dot${api()?' on':''}"></span>${api()?'시트와 연결돼 있어요':'이 브라우저에만 저장 중'}${S.queue.length?` · <b style="color:var(--red)">보내지 못한 기록 ${S.queue.length}건</b>`:''}</p><span id="qb2" hidden></span></section>
  <section class="sc"><h3><img src="${AST.mark}" alt="">화면</h3>
   ${sw('bigT',S.settings.big!==false,'크게 보기','화면 전체 글씨와 버튼을 키워요')}
-  ${sw('popT',S.settings.popup!==false,'보푸 문장 팝업','처음 들어올 때 한 번 문장을 꺼내 보여 줘요')}${sw('picFaceT',S.settings.picFace===true,'그림책은 표지가 보이게','그림책을 책등 대신 표지가 보이게 세워 둬요')}<div class="srow" style="display:block"><b>책장 모양</b><small style="display:block;color:var(--soft)">서가 책장의 나무와 색을 골라요</small><div class="shthm">${[['walnut','원목 책장'],['picture','보푸 그림책'],['library','도서관 서가'],['attic','하얀 다락방']].map(([k,n])=>`<button class="t-${k}" data-shthm="${k}" aria-pressed="${(S.settings.shelf||'walnut')===k}"><i></i>${n}</button>`).join('')}</div></div></section>
+  ${sw('popT',S.settings.popup!==false,'보푸 문장 팝업','처음 들어올 때 한 번 문장을 꺼내 보여 줘요')}${sw('picFaceT',S.settings.picFace===true,'그림책은 표지가 보이게','그림책을 책등 대신 표지가 보이게 세워 둬요')}<div class="srow"><div><b>서가 책 크기</b><small>책등 글씨가 작으면 키워 보세요</small></div><div style="display:flex;align-items:center;gap:8px"><input type="range" id="spzR" min="0.7" max="1.8" step="0.05" value="${SPZ()}" aria-label="서가 책 크기" style="width:150px"><b id="spzV" style="min-width:46px">${Math.round(SPZ()*100)}%</b></div></div><div class="srow" style="display:block"><b>책장 모양</b><small style="display:block;color:var(--soft)">서가 책장의 나무와 색을 골라요</small><div class="shthm">${[['walnut','원목 책장'],['picture','보푸 그림책'],['library','도서관 서가'],['attic','하얀 다락방']].map(([k,n])=>`<button class="t-${k}" data-shthm="${k}" aria-pressed="${(S.settings.shelf||'walnut')===k}"><i></i>${n}</button>`).join('')}</div></div></section>
  <section class="sc"><h3><img src="${AST.stamp}" alt="">책방지기</h3><p class="sd">이름 칸을 눌러 고치고, ×로 지울 수 있어요. 얼굴을 누르면 보푸 표정이, 색을 누르면 책등 띠 색이 바뀌어요.</p><div class="ppl" id="ppl">${S.people.map(p=>{const n=S.books.filter(b=>b.owner===p.id).length;return `<div class="prow"><button class="avb" data-face="${p.id}" title="눌러서 보푸 표정 바꾸기">${av(p)}</button><input value="${esc(p.name)}" data-pn="${p.id}" aria-label="이름"><input type="color" value="${esc(p.color)}" data-pc="${p.id}" aria-label="${esc(p.name)} 색"><small>${n}권</small>${S.people.length>1?`<button class="gx" data-pdel="${p.id}" aria-label="${esc(p.name)} 지우기">×</button>`:''}</div>${PDEL===p.id?`<div class="pconf" role="alert"><b>‘${esc(p.name)}’을(를) 지울까요?</b>${n?`<label>${esc(p.name)}의 책 ${n}권은 <select id="pTo">${S.people.filter(x=>x.id!==p.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select> 에게 넘겨요</label>`:''}<div><button class="btn sm danger" data-pdelok="${p.id}">지우기</button><button class="btn ghost sm" data-pdelno>그만두기</button></div></div>`:''}`}).join('')}</div><button class="btn ghost sm" id="addP">+ 책방지기 더하기</button></section>
  <details class="sc"><summary><h3><img src="${AST.book}" alt="">백업과 되살리기</h3><span class="chev"></span></summary>
   <div class="acts"><button class="btn ghost sm" id="copyJ">전체 기록 복사</button><button class="btn ghost sm" id="clearS">예시 데이터 지우기</button></div>
@@ -670,12 +673,14 @@ const qInput=t=>{if(t.id==='q'){F.q=t.value;const pos=t.selectionStart;route();c
 // 한글 입력 중(조합 중)에는 화면을 다시 그리지 않아요 → 글자가 'ㅁㅗㄷㅜ'처럼 풀리지 않게
 document.addEventListener('compositionend',e=>{const t=e.target;if(t.id==='q'||t.id==='lgQ')qInput(t)});
 document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='spzR'){const v=$('#spzV');if(v)v.textContent=Math.round(+t.value*100)+'%';return}
  if((t.id==='q'||t.id==='lgQ')&&(e.isComposing||e.inputType==='insertCompositionText'))return;
  if(t.id==='sortSel'){F.sort=t.value;try{localStorage.setItem('chaek-sort',t.value)}catch(e){}route();return}
  if(t.id==='q'){F.q=t.value;const pos=t.selectionStart;route();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}
  if(t.id==='lgQ'){F.lg.q=t.value;const pos=t.selectionStart;route();const n=$('#lgQ');n.focus();n.setSelectionRange(pos,pos)}
 });
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='spzR'){S.settings.spz=+t.value;save();toast(`서가 책 크기 ${Math.round(+t.value*100)}%`);return}
  if(t.dataset.gn||t.dataset.gz||t.dataset.gp||t.dataset.gc){const i=+(t.dataset.gn||t.dataset.gz||t.dataset.gp||t.dataset.gc);const arr=GL().map(g=>({...g}));const g=arr[i];if(t.dataset.gn!=null&&t.dataset.gn!==undefined&&'gn' in t.dataset){const nn=t.value.trim();if(nn&&nn!==g.name){S.books.filter(b=>b.genre===g.name).forEach(b=>{b.genre=nn;put('books',b)});g.name=nn}}if('gz' in t.dataset)g.zone=t.value;if('gc' in t.dataset)g.code=t.value.trim();if('gp' in t.dataset)g.pre=t.value.trim()||g.name[0];S.board.genres=arr;putBoard();syncG();route()}
  if(t.id==='exOnly'){EX.only=t.checked;route()}
  if(t.id==='lgG'){F.lg.genre=t.value;route()}if(t.id==='lgO'){F.lg.owner=t.value;route()}if(t.id==='lgR'){F.lg.reader=t.value;route()}
