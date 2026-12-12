@@ -294,7 +294,7 @@ function vSettings(){
  return `<div class="vhead"><h2>설정</h2><p>책방 살림에 필요한 것들을 한 화면에서 고쳐요.</p></div><div class="set2">
  <div class="scol">
  <section class="sc"><h3><img src="${AST.gear}" alt="">구글 시트 연결</h3><p class="sd">앱스 스크립트 웹앱 주소를 넣으면 기록이 시트에 저장되고 교보문고 검색이 켜져요. 비워 두면 이 브라우저에만 저장돼요.</p>
-  <div class="row2"><input id="apiU" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.settings.api||'')}" aria-label="앱스 스크립트 웹앱 주소"></div><div class="row2" style="margin-top:6px"><input id="apiK" placeholder="연결 열쇠 (setup 실행 로그에 있어요)" value="${esc(S.settings.key||'')}" aria-label="연결 열쇠" autocomplete="off"><button class="btn" id="apiSave">저장</button></div>
+  <div class="row2"><input id="apiU" type="password" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.settings.api||'')}" aria-label="앱스 스크립트 웹앱 주소"><button class="btn ghost sm" type="button" id="apiShow">보기</button></div><div class="row2" style="margin-top:6px"><input id="apiK" type="password" placeholder="연결 열쇠 (setup 실행 로그에 있어요)" value="${esc(S.settings.key||'')}" aria-label="연결 열쇠" autocomplete="off"><button class="btn" id="apiSave">저장</button></div>
   ${window.CHAEKBANG_API?'<p class="sd" style="margin:6px 0 0">✓ <b>config.js</b>에 주소가 적혀 있어서 어느 기기에서 열어도 자동으로 연결돼요. 칸은 비워 둬도 돼요.</p>':''}${api()?'<button class="btn ghost sm" id="apiLink" style="margin-top:8px">휴대폰·다른 컴퓨터용 연결 링크 복사 (열쇠 포함)</button>':''}${api()&&!S.settings.key?'<p class="sd" style="margin:6px 0 0;color:var(--red)">연결 열쇠가 없어요. 앱스 스크립트에서 setup을 한 번 실행하고, 실행 로그의 열쇠를 위 칸에 넣어 주세요.</p>':''}<p class="stat"><span class="dot${api()?' on':''}"></span>${api()?'시트와 연결돼 있어요':'이 브라우저에만 저장 중'}${S.queue.length?` · <b style="color:var(--red)">보내지 못한 기록 ${S.queue.length}건</b>`:''}</p><span id="qb2" hidden></span></section>
  <section class="sc"><h3><img src="${AST.mark}" alt="">화면</h3>
   ${sw('bigT',S.settings.big!==false,'크게 보기','화면 전체 글씨와 버튼을 키워요')}
@@ -304,14 +304,11 @@ function vSettings(){
   <div class="acts"><button class="btn ghost sm" id="copyJ">전체 기록 복사</button><button class="btn ghost sm" id="clearS">예시 데이터 지우기</button></div>
   <textarea id="impT" rows="3" placeholder="복사해 둔 기록을 붙여 넣고 되살리기를 누르세요"></textarea><div class="acts"><button class="btn ghost sm" id="impB">되살리기</button></div></details>
  </div>
- <section class="sc"><h3><img src="${AST.shelf}" alt="">장르 <small>한국십진분류(KDC)</small></h3><p class="sd">도서관처럼 분류번호로 나눠요. 구역은 꽂힐 서가, 글자는 등록번호 앞 글자예요.</p>
-  <div class="gtab"><div class="gth"><span>번호</span><span>장르</span><span>구역</span><span>글자</span><span></span></div>
-  ${GL().map((g,i)=>`<div class="gtr"><input value="${esc(g.code||'')}" data-gc="${i}" maxlength="5" aria-label="분류번호" class="gcode" placeholder="—"><input value="${esc(g.name)}" data-gn="${i}" aria-label="장르 이름"><select data-gz="${i}" aria-label="구역">${ZONES.map(z=>`<option${z===g.zone?' selected':''}>${z}</option>`).join('')}</select><input value="${esc(g.pre||'')}" data-gp="${i}" maxlength="2" aria-label="번호 글자" class="gpre"><button class="gx" data-gdel="${i}" aria-label="${esc(g.name)} 빼기">×</button></div>`).join('')}
+ <section class="sc"><h3><img src="${AST.shelf}" alt="">책 정리 도우미</h3><p class="sd">서가는 태그와 구역(일반 책·그림책·만화)으로 정리돼요. 한꺼번에 바로잡을 때 쓰세요.</p>
   <div class="regen"><p>자동으로 분류된 책을 태그·분야·제목을 보고 <b>다시 분류</b>해요. 직접 고치거나 끌어서 옮긴 책은 그대로 둬요.</p><button class="btn ghost sm" id="reAuto">보푸에게 다시 분류 맡기기</button></div>
   <div class="regen"><p>태그가 없는 책에 제목을 보고 <b>주제 태그</b>(교육 › 독서, 교육 › 사회정서학습, AI …)를 붙여요. 같은 주제끼리 서가에 나란히 꽂혀요.</p><button class="btn ghost sm" id="reTopic">주제 태그 자동으로 붙이기</button></div>
   <div class="regen"><p>들여온 책의 <b>쪽수·표지</b>를 다시 가져와 바로잡아요. 쪽수는 알라딘 것을 먼저 써요. 책이 많으면 몇 분 걸려요.</p><button class="btn ghost sm" id="rePages"${api()?'':' disabled title="시트 연결이 필요해요"'}>쪽수 다시 가져오기</button></div>
-  <div class="regen"><p>알라딘에서 <b>진짜 책등 사진</b>을 찾아 서가에 꽂아요(만화 제외). 책등 사진이 없는 책은 지금 모습 그대로예요.</p><button class="btn ghost sm" id="reSpine"${api()?'':' disabled title="시트 연결이 필요해요"'}>책등 가져오기</button></div>
-  <div class="gtr add"><span class="gcode"></span><input id="gNew" placeholder="새 장르 (예: 에세이)" aria-label="새 장르"><select id="gZone" aria-label="구역">${ZONES.map(z=>`<option>${z}</option>`).join('')}</select><button class="btn ghost sm" id="gAdd">더하기</button></div></div></section>
+  <div class="regen"><p>알라딘에서 <b>진짜 책등 사진</b>을 찾아 서가에 꽂아요(만화 제외). 책등 사진이 없는 책은 지금 모습 그대로예요.</p><button class="btn ghost sm" id="reSpine"${api()?'':' disabled title="시트 연결이 필요해요"'}>책등 가져오기</button></div></section>
  </div>`;
 }
 
@@ -623,6 +620,7 @@ document.addEventListener('click',e=>{
  if(t.id==='apiLink'){const l=location.origin+location.pathname+'?api='+encodeURIComponent(api())+(S.settings.key?'&key='+encodeURIComponent(S.settings.key):'');(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('링크를 복사했어요. 다른 기기에서 이 링크로 한 번만 열면 돼요')).catch(()=>{const ta=$('#impT');if(ta){ta.value=l;ta.closest('details').open=true;ta.select()}toast('아래 칸의 링크를 복사해 주세요')});return}
  if(t.id==='apiSave'){S.settings.api=$('#apiU').value.trim();S.settings.key=(($('#apiK')||{}).value||'').trim();save();toast(S.settings.api?'연결했어요. 시트에서 불러오는 중':'연결을 껐어요');pull()}
  if(d.face){const p=S.people.find(x=>x.id===d.face);const cur=p.face!=null&&p.face!==''?+p.face:S.people.indexOf(p);p.face=(cur+1)%FACES.length;put('people',p);route()}
+ if(t.id==='apiShow'){const sh=t.textContent==='보기';['apiU','apiK'].forEach(id=>{const x=$('#'+id);if(x)x.type=sh?'text':'password'});t.textContent=sh?'가리기':'보기';return}
  if(t.id==='picFaceT'){S.settings.picFace=S.settings.picFace!==true;save();route();return}
  if(t.id==='bigT'){S.settings.big=S.settings.big===false;document.documentElement.classList.toggle('big',S.settings.big);save();route()}
  if(t.id==='popT'){S.settings.popup=S.settings.popup===false;save();route()}

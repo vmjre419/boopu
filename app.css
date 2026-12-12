@@ -787,3 +787,10 @@ html[data-shelf=attic] .shelf.guest{background-color:#E6EBDA!important}
 @media(max-width:700px){.wishg{grid-template-columns:1fr}.exi{grid-template-columns:auto 1fr}.exi>div:last-child{grid-column:1/-1}.form .fb{display:none}}
 
 .spine.realsp .band{height:5px!important}
+
+/* 목록함 카드: 등록번호와 제목 겹침 방지 */
+.ic>span:not(.no):not(.pic){min-width:0;flex:1;padding-right:64px}
+.ic .no{white-space:nowrap}
+/* 표지 모음: 큰 글자에서 1.3배 */
+html.big .covers{grid-template-columns:repeat(auto-fill,minmax(169px,1fr));gap:24px}
+html.big .cv b{font-size:17px}
